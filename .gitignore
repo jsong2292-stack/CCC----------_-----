@@ -1,2 +1,19 @@
 .DS_Store
 *.tmp
+
+# Application build outputs
+system/backend/target/
+system/frontend/node_modules/
+system/frontend/dist/
+system/frontend/coverage/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# IDE and tool state
+.idea/
+.vscode/
+*.iml

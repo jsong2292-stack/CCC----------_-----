@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+app:
+  environment: ${APP_ENV:production}
+  security:
+    test-identity-enabled: ${APP_TEST_IDENTITY_ENABLED:false}
+
+server:
+  forward-headers-strategy: framework

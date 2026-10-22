@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: ccc-management
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  environment: ${APP_ENV:local}
+  version: ${APP_VERSION:@project.version@}
+  runtime-role: ${APP_RUNTIME_ROLE:web}
+  security:
+    test-identity-enabled: ${APP_TEST_IDENTITY_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

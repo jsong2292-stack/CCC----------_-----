@@ -1,0 +1,9 @@
+spring:
+  config:
+    activate:
+      on-profile: worker
+  main:
+    web-application-type: none
+
+app:
+  runtime-role: worker
