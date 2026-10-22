@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ccc.management.identity.audit.InMemoryAuditEventRecorder;
+import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -352,6 +353,187 @@ class IdentityAccessApiTest {
                 });
     }
 
+    @Test
+    void administratorCanRevokeABusinessEditorAuthorizationImmediately() throws Exception {
+        String response = mockMvc.perform(post("/api/v1/admin/business-editor-appointments")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "employeeNo": "TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001",
+                                  "scopeType": "PRODUCT_CATEGORY",
+                                  "scopeValue": "PRODUCT-CATEGORY-A",
+                                  "purpose": "Maintain certificates for revocation test",
+                                  "validFrom": "2026-01-01T00:00:00Z",
+                                  "validTo": "2099-12-31T23:59:59Z",
+                                  "approvalReference": "APPROVAL-TEST-REVOKE-001"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String appointmentId = JsonPath.read(response, "$.appointmentId");
+
+        mockMvc.perform(get("/api/v1/admin/business-editor-appointments")
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.appointmentId == '%s')]".formatted(appointmentId))
+                        .exists());
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No",
+                                "TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001")
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(true));
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/%s/revoke"
+                                        .formatted(appointmentId))
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Business assignment ended",
+                                  "revocationReference": "REVOCATION-TEST-001"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentId").value(appointmentId))
+                .andExpect(jsonPath("$.revokedAt").isNotEmpty())
+                .andExpect(jsonPath("$.revokedBy").value("TEST-ADMIN-001"))
+                .andExpect(jsonPath("$.revocationReference")
+                        .value("REVOCATION-TEST-001"));
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No",
+                                "TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001")
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTHORIZATION_DENIED"));
+
+        assertThat(auditEventRecorder.events())
+                .anySatisfy(event -> {
+                    assertThat(event.actorEmployeeNo()).isEqualTo("TEST-ADMIN-001");
+                    assertThat(event.action()).isEqualTo("BUSINESS_EDITOR_REVOKE");
+                    assertThat(event.targetType())
+                            .isEqualTo("BUSINESS_EDITOR_APPOINTMENT");
+                    assertThat(event.targetId()).isEqualTo(appointmentId);
+                    assertThat(event.result()).isEqualTo("SUCCESS");
+                    assertThat(event.details())
+                            .containsEntry("employeeNo",
+                                    "TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001")
+                            .containsEntry("revocationReference", "REVOCATION-TEST-001");
+                });
+    }
+
+    @Test
+    void ordinaryBusinessEditorCannotRevokeAnAuthorization() throws Exception {
+        int auditCountBefore = auditEventRecorder.events().size();
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                "BEA-TEST-NOT-ALLOWED")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-EDITOR-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(revocationRequest("REVOCATION-TEST-DENIED-001")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTHORIZATION_DENIED"));
+
+        assertThat(auditEventRecorder.events()).hasSize(auditCountBefore + 1);
+        assertThat(auditEventRecorder.events().getLast())
+                .satisfies(event -> {
+                    assertThat(event.actorEmployeeNo()).isEqualTo("TEST-EDITOR-001");
+                    assertThat(event.action()).isEqualTo("BUSINESS_EDITOR_REVOKE");
+                    assertThat(event.result()).isEqualTo("DENIED");
+                });
+    }
+
+    @Test
+    void unknownBusinessEditorAuthorizationCannotBeRevoked() throws Exception {
+        int auditCountBefore = auditEventRecorder.events().size();
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                "BEA-TEST-NOT-FOUND")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(revocationRequest("REVOCATION-TEST-NOT-FOUND-001")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code")
+                        .value("BUSINESS_EDITOR_APPOINTMENT_NOT_FOUND"));
+
+        assertThat(auditEventRecorder.events()).hasSize(auditCountBefore + 1);
+        assertThat(auditEventRecorder.events().getLast())
+                .satisfies(event -> {
+                    assertThat(event.actorEmployeeNo()).isEqualTo("TEST-ADMIN-001");
+                    assertThat(event.action()).isEqualTo("BUSINESS_EDITOR_REVOKE");
+                    assertThat(event.targetId()).isEqualTo("BEA-TEST-NOT-FOUND");
+                    assertThat(event.result()).isEqualTo("REJECTED");
+                    assertThat(event.details())
+                            .containsEntry("reason", "APPOINTMENT_NOT_FOUND");
+                });
+    }
+
+    @Test
+    void repeatedBusinessEditorRevocationReturnsConflictWithoutChangingMetadata()
+            throws Exception {
+        String response = mockMvc.perform(post("/api/v1/admin/business-editor-appointments")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validAppointmentRequest(
+                                "TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001")))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String appointmentId = JsonPath.read(response, "$.appointmentId");
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                appointmentId)
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(revocationRequest("REVOCATION-TEST-REPEAT-001")))
+                .andExpect(status().isOk());
+        BusinessEditorAppointment revoked = appointmentRepository
+                .appointments()
+                .get(appointmentId);
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                appointmentId)
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(revocationRequest("REVOCATION-TEST-REPEAT-002")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code")
+                        .value("BUSINESS_EDITOR_APPOINTMENT_NOT_ACTIVE"));
+
+        assertThat(appointmentRepository.appointments().get(appointmentId))
+                .isEqualTo(revoked);
+        assertThat(auditEventRecorder.events().getLast())
+                .satisfies(event -> {
+                    assertThat(event.actorEmployeeNo()).isEqualTo("TEST-ADMIN-001");
+                    assertThat(event.action()).isEqualTo("BUSINESS_EDITOR_REVOKE");
+                    assertThat(event.targetId()).isEqualTo(appointmentId);
+                    assertThat(event.result()).isEqualTo("REJECTED");
+                    assertThat(event.details()).containsEntry("reason", "ALREADY_REVOKED");
+                });
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "TEST-QUALITY-SYSTEM-ADMIN-001",
@@ -421,7 +603,9 @@ class IdentityAccessApiTest {
                                 Instant.parse("2026-01-01T00:00:00Z"),
                                 Instant.parse("2099-12-31T23:59:59Z"),
                                 "Automated multi-scope test",
-                                "TEST-ADMIN-001"),
+                                "TEST-ADMIN-001",
+                                null,
+                                null),
                         new AuthorizationGrant(
                                 "GRANT-PRODUCT",
                                 Role.AUDITOR,
@@ -432,7 +616,9 @@ class IdentityAccessApiTest {
                                 Instant.parse("2026-01-01T00:00:00Z"),
                                 Instant.parse("2099-12-31T23:59:59Z"),
                                 "Automated multi-scope test",
-                                "TEST-ADMIN-001")));
+                                "TEST-ADMIN-001",
+                                null,
+                                null)));
 
         assertThat(authorizationService.decide(
                         account,
@@ -463,6 +649,15 @@ class IdentityAccessApiTest {
                 "\"PRODUCT-CATEGORY-A\"",
                 "2026-01-01T00:00:00Z",
                 "2099-12-31T23:59:59Z");
+    }
+
+    private static String revocationRequest(String revocationReference) {
+        return """
+                {
+                  "reason": "Automated revocation boundary test",
+                  "revocationReference": "%s"
+                }
+                """.formatted(revocationReference);
     }
 
     private static String appointmentRequest(

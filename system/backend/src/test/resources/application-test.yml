@@ -96,6 +96,11 @@ app:
         department-id: DEPT-TEST-02
         enabled: true
         grants: []
+      - employee-no: TEST-BUSINESS-EDITOR-CANDIDATE-REVOKE-001
+        display-name: Test Revocable Business Editor Candidate
+        department-id: DEPT-TEST-02
+        enabled: true
+        grants: []
       - employee-no: TEST-QUALITY-SYSTEM-ADMIN-001
         display-name: Test Quality System Administrator One
         department-id: DEPT-TEST-QUALITY

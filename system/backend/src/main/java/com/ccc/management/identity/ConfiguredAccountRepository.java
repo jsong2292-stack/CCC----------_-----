@@ -1,9 +1,12 @@
 package com.ccc.management.identity;
 
 import com.ccc.management.config.ApplicationProperties;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
@@ -43,5 +46,30 @@ public class ConfiguredAccountRepository implements AccountRepository {
             }
             return account.withGrant(grant);
         });
+    }
+
+    @Override
+    public boolean revokeGrant(
+            String employeeNo,
+            String grantId,
+            Instant revokedAt,
+            String revokedBy) {
+        if (employeeNo == null || employeeNo.isBlank()) {
+            return false;
+        }
+        AtomicBoolean revoked = new AtomicBoolean();
+        accountsByEmployeeNo.computeIfPresent(employeeNo.trim(), (key, account) -> {
+            List<AuthorizationGrant> updatedGrants = account.grants().stream()
+                    .map(grant -> {
+                        if (grant.id().equals(grantId) && grant.revokedAt() == null) {
+                            revoked.set(true);
+                            return grant.withRevocation(revokedAt, revokedBy);
+                        }
+                        return grant;
+                    })
+                    .toList();
+            return revoked.get() ? account.withGrants(updatedGrants) : account;
+        });
+        return revoked.get();
     }
 }

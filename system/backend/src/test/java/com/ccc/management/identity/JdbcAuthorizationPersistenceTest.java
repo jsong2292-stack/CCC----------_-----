@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -250,6 +251,147 @@ class JdbcAuthorizationPersistenceTest {
                 """, ADMIN)).isEqualTo(1);
     }
 
+    @Test
+    void administratorRevocationPersistsLifecycleMetadataAndAudit() throws Exception {
+        String appointmentId = createBusinessEditorAppointment(
+                CANDIDATE,
+                "APPROVAL-DB-REVOKE-001");
+
+        mockMvc.perform(post(
+                                "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                appointmentId)
+                        .with(csrf())
+                        .header("X-Test-Employee-No", ADMIN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Database revocation test",
+                                  "revocationReference": "REVOCATION-DB-001"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentId").value(appointmentId))
+                .andExpect(jsonPath("$.revokedAt").isNotEmpty())
+                .andExpect(jsonPath("$.revokedBy").value(ADMIN))
+                .andExpect(jsonPath("$.revocationReason")
+                        .value("Database revocation test"))
+                .andExpect(jsonPath("$.revocationReference").value("REVOCATION-DB-001"));
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No", CANDIDATE)
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTHORIZATION_DENIED"));
+
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM authorization_grant grant_record
+                JOIN business_editor_appointment appointment
+                  ON appointment.appointment_id = grant_record.grant_id
+                WHERE grant_record.grant_id = ?
+                  AND grant_record.revoked_at IS NOT NULL
+                  AND grant_record.revoked_by_employee_no = ?
+                  AND appointment.revocation_reason = 'Database revocation test'
+                  AND appointment.revocation_reference = 'REVOCATION-DB-001'
+                """, appointmentId, ADMIN)).isEqualTo(1);
+        assertThat(count("""
+                SELECT authz_version
+                FROM app_user
+                WHERE employee_no = ?
+                """, CANDIDATE)).isEqualTo(3);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM audit_event
+                WHERE actor_employee_no = ?
+                  AND action_code = 'BUSINESS_EDITOR_REVOKE'
+                  AND result_code = 'SUCCESS'
+                """, ADMIN)).isEqualTo(1);
+    }
+
+    @Test
+    void auditFailureRollsBackAuthorizationRevocationAndAppointmentMetadata()
+            throws Exception {
+        String appointmentId = createBusinessEditorAppointment(
+                CANDIDATE,
+                "APPROVAL-DB-ROLLBACK-001");
+
+        jdbcClient.sql("""
+                        ALTER TABLE audit_event
+                        ADD CONSTRAINT ck_test_revocation_audit_failure
+                        CHECK (details_json NOT LIKE '%REVOCATION-DB-ROLLBACK-001%')
+                        """)
+                .update();
+        try {
+            try {
+                mockMvc.perform(post(
+                                        "/api/v1/admin/business-editor-appointments/{appointmentId}/revoke",
+                                        appointmentId)
+                                .with(csrf())
+                                .header("X-Test-Employee-No", ADMIN)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                          "reason": "Rollback verification",
+                                          "revocationReference": "REVOCATION-DB-ROLLBACK-001"
+                                        }
+                                        """));
+            } catch (Exception expectedDatabaseConstraintFailure) {
+                // MockMvc rethrows the unhandled persistence exception.
+            }
+        } finally {
+            jdbcClient.sql("""
+                            ALTER TABLE audit_event
+                            DROP CONSTRAINT ck_test_revocation_audit_failure
+                            """)
+                    .update();
+        }
+
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM authorization_grant
+                WHERE grant_id = ? AND revoked_at IS NULL
+                """, appointmentId)).isEqualTo(1);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM business_editor_appointment
+                WHERE appointment_id = ?
+                  AND revocation_reason IS NULL
+                  AND revocation_reference IS NULL
+                """, appointmentId)).isEqualTo(1);
+        assertThat(count("""
+                SELECT authz_version
+                FROM app_user
+                WHERE employee_no = ?
+                """, CANDIDATE)).isEqualTo(2);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM audit_event
+                WHERE action_code = 'BUSINESS_EDITOR_REVOKE'
+                  AND result_code = 'SUCCESS'
+                """)).isZero();
+    }
+
+    private String createBusinessEditorAppointment(
+            String employeeNo,
+            String approvalReference) throws Exception {
+        String response = mockMvc.perform(post("/api/v1/admin/business-editor-appointments")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", ADMIN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(appointmentRequest(
+                                employeeNo,
+                                "PRODUCT_CATEGORY",
+                                "\"PRODUCT-CATEGORY-A\"",
+                                approvalReference)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return JsonPath.read(response, "$.appointmentId");
+    }
+
     private void insertUser(
             String employeeNo,
             String displayName,
@@ -322,6 +464,19 @@ class JdbcAuthorizationPersistenceTest {
     private long count(String sql, Object parameter) {
         return jdbcClient.sql(sql)
                 .param(parameter)
+                .query(Long.class)
+                .single();
+    }
+
+    private long count(String sql, Object... parameters) {
+        return jdbcClient.sql(sql)
+                .params(parameters)
+                .query(Long.class)
+                .single();
+    }
+
+    private long count(String sql) {
+        return jdbcClient.sql(sql)
                 .query(Long.class)
                 .single();
     }

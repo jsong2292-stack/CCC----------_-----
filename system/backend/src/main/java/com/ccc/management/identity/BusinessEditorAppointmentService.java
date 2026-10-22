@@ -96,7 +96,9 @@ public class BusinessEditorAppointmentService {
                 request.validFrom(),
                 request.validTo(),
                 purpose,
-                approver.employeeNo());
+                approver.employeeNo(),
+                null,
+                null);
 
         accountRepository.addGrant(candidate.employeeNo(), grant);
         appointmentRepository.save(appointment);
@@ -117,6 +119,92 @@ public class BusinessEditorAppointmentService {
                         "validFrom", appointment.validFrom().toString(),
                         "validTo", appointment.validTo().toString())));
         return appointment;
+    }
+
+    @Transactional(noRollbackFor = {
+            AuthorizationDeniedException.class,
+            BusinessEditorAppointmentNotFoundException.class,
+            BusinessEditorAppointmentStateException.class
+    })
+    public BusinessEditorAppointment revoke(
+            String appointmentId,
+            BusinessEditorRevocationRequest request) {
+        CurrentAccountService.CurrentAccount approver =
+                currentAccountService.requireCurrentAccount();
+        authorizationService.require(
+                PermissionAction.BUSINESS_EDITOR_REVOKE,
+                new DataScope(DataScopeType.ALL, null));
+
+        BusinessEditorAppointment appointment = appointmentRepository
+                .findByIdForUpdate(appointmentId)
+                .orElseGet(() -> {
+                    recordRevocationRejected(
+                            approver.employeeNo(),
+                            appointmentId,
+                            request.revocationReference(),
+                            "APPOINTMENT_NOT_FOUND");
+                    throw new BusinessEditorAppointmentNotFoundException();
+                });
+        if (appointment.revoked()) {
+            recordRevocationRejected(
+                    approver.employeeNo(),
+                    appointmentId,
+                    request.revocationReference(),
+                    "ALREADY_REVOKED");
+            throw new BusinessEditorAppointmentStateException();
+        }
+
+        Instant revokedAt = Instant.now();
+        String reason = request.reason().trim();
+        String revocationReference = request.revocationReference().trim();
+        boolean grantRevoked = accountRepository.revokeGrant(
+                appointment.employeeNo(),
+                appointment.appointmentId(),
+                revokedAt,
+                approver.employeeNo());
+        if (!grantRevoked) {
+            recordRevocationRejected(
+                    approver.employeeNo(),
+                    appointmentId,
+                    revocationReference,
+                    "AUTHORIZATION_NOT_ACTIVE");
+            throw new BusinessEditorAppointmentStateException();
+        }
+
+        if (!appointmentRepository.markRevoked(
+                appointmentId,
+                revokedAt,
+                approver.employeeNo(),
+                reason,
+                revocationReference)) {
+            throw new IllegalStateException("Could not persist business editor revocation");
+        }
+
+        BusinessEditorAppointment revoked = appointment.withRevocation(
+                revokedAt,
+                approver.employeeNo(),
+                reason,
+                revocationReference);
+        auditEventRecorder.record(new AuditEvent(
+                UUID.randomUUID().toString(),
+                revokedAt,
+                approver.employeeNo(),
+                PermissionAction.BUSINESS_EDITOR_REVOKE.name(),
+                "BUSINESS_EDITOR_APPOINTMENT",
+                appointmentId,
+                "SUCCESS",
+                Map.of(
+                        "employeeNo", appointment.employeeNo(),
+                        "reason", reason,
+                        "revocationReference", revocationReference)));
+        return revoked;
+    }
+
+    public List<BusinessEditorAppointment> findAll() {
+        authorizationService.require(
+                PermissionAction.BUSINESS_EDITOR_READ,
+                new DataScope(DataScopeType.ALL, null));
+        return appointmentRepository.findAll();
     }
 
     private static void validateScope(DataScope scope) {
@@ -147,5 +235,24 @@ public class BusinessEditorAppointmentService {
                                 ? ""
                                 : request.scopeValue().trim(),
                         "approvalReference", request.approvalReference().trim())));
+    }
+
+    private void recordRevocationRejected(
+            String actorEmployeeNo,
+            String appointmentId,
+            String revocationReference,
+            String reason) {
+        auditEventRecorder.record(new AuditEvent(
+                UUID.randomUUID().toString(),
+                Instant.now(),
+                actorEmployeeNo,
+                PermissionAction.BUSINESS_EDITOR_REVOKE.name(),
+                "BUSINESS_EDITOR_APPOINTMENT",
+                appointmentId,
+                "REJECTED",
+                Map.of(
+                        "reason", reason,
+                        "revocationReference",
+                        revocationReference == null ? "" : revocationReference.trim())));
     }
 }

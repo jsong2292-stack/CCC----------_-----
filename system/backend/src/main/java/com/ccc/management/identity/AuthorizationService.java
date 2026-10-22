@@ -22,6 +22,8 @@ public class AuthorizationService {
     private static final Set<PermissionAction> GLOBAL_ONLY_ACTIONS = EnumSet.of(
             PermissionAction.ACCOUNT_MANAGE,
             PermissionAction.BUSINESS_EDITOR_ADD,
+            PermissionAction.BUSINESS_EDITOR_READ,
+            PermissionAction.BUSINESS_EDITOR_REVOKE,
             PermissionAction.CONFIG_MANAGE);
 
     private final CurrentAccountService currentAccountService;
@@ -158,6 +160,8 @@ public class AuthorizationService {
                 PermissionAction.ACCOUNT_MANAGE,
                 PermissionAction.ROLE_ASSIGN,
                 PermissionAction.BUSINESS_EDITOR_ADD,
+                PermissionAction.BUSINESS_EDITOR_READ,
+                PermissionAction.BUSINESS_EDITOR_REVOKE,
                 PermissionAction.AUDIT_READ,
                 PermissionAction.CONFIG_MANAGE));
         actions.put(Role.AUDITOR, EnumSet.of(

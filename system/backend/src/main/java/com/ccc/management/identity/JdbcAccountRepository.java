@@ -110,10 +110,61 @@ public class JdbcAccountRepository implements AccountRepository {
                 .update();
     }
 
+    @Override
+    public boolean revokeGrant(
+            String employeeNo,
+            String grantId,
+            Instant revokedAt,
+            String revokedBy) {
+        if (employeeNo == null || employeeNo.isBlank()) {
+            return false;
+        }
+        Long userId = jdbcClient.sql("""
+                        SELECT id
+                        FROM app_user
+                        WHERE employee_no = ?
+                        FOR UPDATE
+                        """)
+                .param(employeeNo.trim())
+                .query(Long.class)
+                .optional()
+                .orElse(null);
+        if (userId == null) {
+            return false;
+        }
+
+        int revoked = jdbcClient.sql("""
+                        UPDATE authorization_grant
+                        SET revoked_at = ?, revoked_by_employee_no = ?
+                        WHERE grant_id = ?
+                          AND user_id = ?
+                          AND revoked_at IS NULL
+                        """)
+                .params(
+                        utcDateTime(revokedAt),
+                        revokedBy,
+                        grantId,
+                        userId)
+                .update();
+        if (revoked == 0) {
+            return false;
+        }
+
+        jdbcClient.sql("""
+                        UPDATE app_user
+                        SET authz_version = authz_version + 1, updated_at = ?
+                        WHERE id = ?
+                        """)
+                .params(utcDateTime(revokedAt), userId)
+                .update();
+        return true;
+    }
+
     private List<AuthorizationGrant> loadGrants(long userId) {
         List<GrantRow> grants = jdbcClient.sql("""
                         SELECT grant_id, role_code, purpose, approved_by_employee_no,
-                               valid_from, valid_to
+                               valid_from, valid_to, revoked_at,
+                               revoked_by_employee_no
                         FROM authorization_grant
                         WHERE user_id = ?
                         ORDER BY created_at, grant_id
@@ -133,7 +184,9 @@ public class JdbcAccountRepository implements AccountRepository {
                 row.validFrom(),
                 row.validTo(),
                 row.purpose(),
-                row.approvedByEmployeeNo());
+                row.approvedByEmployeeNo(),
+                row.revokedAt(),
+                row.revokedByEmployeeNo());
     }
 
     private List<DataScope> loadScopes(String grantId) {
@@ -182,11 +235,17 @@ public class JdbcAccountRepository implements AccountRepository {
                 rs.getString("purpose"),
                 rs.getString("approved_by_employee_no"),
                 rs.getObject("valid_from", LocalDateTime.class).toInstant(ZoneOffset.UTC),
-                rs.getObject("valid_to", LocalDateTime.class).toInstant(ZoneOffset.UTC));
+                rs.getObject("valid_to", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                nullableInstant(rs.getObject("revoked_at", LocalDateTime.class)),
+                rs.getString("revoked_by_employee_no"));
     }
 
     private static LocalDateTime utcDateTime(Instant instant) {
         return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
+    }
+
+    private static Instant nullableInstant(LocalDateTime dateTime) {
+        return dateTime == null ? null : dateTime.toInstant(ZoneOffset.UTC);
     }
 
     private record UserRow(
@@ -203,6 +262,8 @@ public class JdbcAccountRepository implements AccountRepository {
             String purpose,
             String approvedByEmployeeNo,
             Instant validFrom,
-            Instant validTo) {
+            Instant validTo,
+            Instant revokedAt,
+            String revokedByEmployeeNo) {
     }
 }

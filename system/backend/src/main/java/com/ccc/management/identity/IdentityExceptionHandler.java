@@ -23,6 +23,20 @@ public class IdentityExceptionHandler {
                 "BUSINESS_EDITOR_CANDIDATE_NOT_FOUND", "Candidate account is unavailable");
     }
 
+    @ExceptionHandler(BusinessEditorAppointmentNotFoundException.class)
+    void handleAppointmentNotFound(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_NOT_FOUND,
+                "BUSINESS_EDITOR_APPOINTMENT_NOT_FOUND",
+                "Business editor authorization is unavailable");
+    }
+
+    @ExceptionHandler(BusinessEditorAppointmentStateException.class)
+    void handleAppointmentState(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_CONFLICT,
+                "BUSINESS_EDITOR_APPOINTMENT_NOT_ACTIVE",
+                "Business editor authorization is not active");
+    }
+
     @ExceptionHandler(InvalidAuthorizationRequestException.class)
     void handleInvalidAuthorizationRequest(HttpServletResponse response) throws IOException {
         writeError(response, HttpServletResponse.SC_BAD_REQUEST,
