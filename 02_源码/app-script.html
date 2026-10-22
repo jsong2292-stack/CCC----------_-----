@@ -1,0 +1,2972 @@
+<script>
+/* 正式权限系统上线前，静态成品仅开放只读访问。 */
+const READ_ONLY_DEMO=true;
+/* ========== capture template BEFORE any DOM mutation ========== */
+/* V3: 先剥离appData的巨大内容再序列化，避免outerHTML复制数百MB导致内存溢出；
+   剥离后不再回写DOM（数据保留在JS变量中），避免Chrome二次解析数百MB */
+const _appDataEl=document.getElementById('appData');
+const _origDataHtml=_appDataEl.textContent;
+_appDataEl.textContent='/*APP_DATA_START*/{}/*APP_DATA_END*/';
+const PLATFORM_TEMPLATE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const APP=JSON.parse(_origDataHtml.replace(/^\/\*APP_DATA_START\*\//,'').replace(/\/\*APP_DATA_END\*\/$/,''));
+const ICONS=APP.icons||{};
+
+/* ========== V8: 日丰CCC证书总台账（来源《日丰CCC证书总台账.xlsx》） ========== */
+const CERT_LEDGER2={"version": "V1", "name": "日丰CCC证书总台账", "updatedAt": "2026-09-23", "schedule": [5, 20], "lastCheck": "2026-09-23", "nextCheck": "2026-10-05", "items": [{"seq": 1, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（佛山）有限公司", "no": "2020180206018700", "issueDate": "2026.08.28", "expiry": "2030.08.16", "agency": "威凯认证检测有限公司"}, {"seq": 2, "product": "明装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（佛山）有限公司", "no": "2025180206072627", "issueDate": "2025.07.25", "expiry": "2030.06.25", "agency": "威凯认证检测有限公司"}, {"seq": 3, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（陕西）有限公司", "no": "2021180206021190", "issueDate": "2026.02.12", "expiry": "2031.01.15", "agency": "威凯认证检测有限公司"}, {"seq": 4, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（天津）有限公司", "no": "2021180206021191", "issueDate": "2026.02.12", "expiry": "2031.01.15", "agency": "威凯认证检测有限公司"}, {"seq": 5, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（重庆）有限公司", "no": "2021180206021193", "issueDate": "2025.12.23", "expiry": "2030.11.11", "agency": "威凯认证检测有限公司"}, {"seq": 6, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（黄石）有限公司", "no": "2021180206021192", "issueDate": "2026.02.12", "expiry": "2031.01.15", "agency": "威凯认证检测有限公司"}, {"seq": 7, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（镇江）有限公司", "no": "2024180206053282", "issueDate": "2025.01.18", "expiry": "2029.03.11", "agency": "威凯认证检测有限公司"}, {"seq": 8, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "日丰企业（长春）有限公司", "no": "2025180206078342", "issueDate": "2025.12.09", "expiry": "2030.11.11", "agency": "威凯认证检测有限公司"}, {"seq": 9, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "重庆万巢电工器材厂", "no": "2025010206769729", "issueDate": "2025.07.10", "expiry": "2028.10.07", "agency": "中国质量认证中心"}, {"seq": 10, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "重庆万巢电工器材厂", "no": "2026010206852953", "issueDate": "2026.03.18", "expiry": "2030.12.18", "agency": "中国质量认证中心"}, {"seq": 11, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "浏阳市名田塑胶制品厂", "no": "2025010206793825", "issueDate": "2026.04.10", "expiry": "2027.10.19", "agency": "中国质量认证中心"}, {"seq": 12, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "贵州华融新材料科技有限公司", "no": "2025010206800368", "issueDate": "2025.08.05", "expiry": "2030.06.22", "agency": "中国质量认证中心"}, {"seq": 13, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "定州市宝塔塑料制品厂", "no": "2025010206789741", "issueDate": "2026.09.21", "expiry": "2030.05.08", "agency": "中国质量认证中心"}, {"seq": 14, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "咸阳芮萌涵汽车零部件有限公司", "no": "2025180206075727", "issueDate": "2025.10.13", "expiry": "2030.09.05", "agency": "威凯认证检测有限公司"}, {"seq": 15, "product": "暗装式塑料安装盒", "producer": "日丰科技有限公司", "factory": "赣州市雨泉滴灌设备有限公司", "no": "2026010206896010", "issueDate": "2026.09.17", "expiry": "2031.06.16", "agency": "中国质量认证中心"}, {"seq": 16, "product": "配电箱", "producer": "日丰科技有限公司", "factory": "佛山市顺德区利虹电子有限公司", "no": "2023010206578698", "issueDate": "2024.11.15", "expiry": "2028.06.25", "agency": "中国质量认证中心"}, {"seq": 17, "product": "配电箱", "producer": "日丰科技有限公司", "factory": "中山市威用电气有限公司", "no": "2025180206065392", "issueDate": "2025.08.08", "expiry": "2028.11.22", "agency": "威凯认证检测有限公司"}, {"seq": 18, "product": "配电箱", "producer": "日丰科技有限公司", "factory": "中山市威用电气有限公司", "no": "2025180206073249", "issueDate": "2025.08.08", "expiry": "2028.11.20", "agency": "威凯认证检测有限公司"}, {"seq": 19, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "宁波索立管业有限公司", "no": "2025352405000250", "issueDate": "2025.09.10", "expiry": "2030.08.18", "agency": "中国市政工程华北设计研究总院有限公司"}, {"seq": 20, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "宁波索立管业有限公司", "no": "2025352405000249", "issueDate": "2025.09.10", "expiry": "2030.08.18", "agency": "中国市政工程华北设计研究总院有限公司"}, {"seq": 21, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "宁波索立管业有限公司", "no": "2025352405000248", "issueDate": "2025.09.10", "expiry": "2030.08.18", "agency": "中国市政工程华北设计研究总院有限公司"}, {"seq": 22, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "宁波索立管业有限公司", "no": "2025352405000252", "issueDate": "2025.09.10", "expiry": "2030.08.18", "agency": "中国市政工程华北设计研究总院有限公司"}, {"seq": 23, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "宁波索立管业有限公司", "no": "2025352405000251", "issueDate": "2025.09.10", "expiry": "2030.08.18", "agency": "中国市政工程华北设计研究总院有限公司"}, {"seq": 24, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "浙江万杰管业有限公司", "no": "2026012405850180", "issueDate": "2026.03.04", "expiry": "2030.12.08", "agency": "中国质量认证中心"}, {"seq": 25, "product": "燃气管", "producer": "日丰科技有限公司", "factory": "浙江万杰管业有限公司", "no": "2026012405850181", "issueDate": "2026.03.04", "expiry": "2030.12.08", "agency": "中国质量认证中心"}, {"seq": 26, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720763117", "issueDate": "2026.05.14", "expiry": "2029.11.10", "agency": "中国质量认证中心"}, {"seq": 27, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720761313", "issueDate": "2025.03.18", "expiry": "2030.02.10", "agency": "中国质量认证中心"}, {"seq": 28, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720763068", "issueDate": "2026.05.14", "expiry": "2030.02.18", "agency": "中国质量认证中心"}, {"seq": 29, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720761632", "issueDate": "2026.05.14", "expiry": "2030.01.05", "agency": "中国质量认证中心"}, {"seq": 30, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720763073", "issueDate": "2026.04.20", "expiry": "2030.02.18", "agency": "中国质量认证中心"}, {"seq": 31, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720803662", "issueDate": "2026.04.01", "expiry": "2030.05.25", "agency": "中国质量认证中心"}, {"seq": 32, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2026010720856186", "issueDate": "2026.03.26", "expiry": "2030.06.04", "agency": "中国质量认证中心"}, {"seq": 33, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2026010720858013", "issueDate": "2026.04.09", "expiry": "2030.03.02", "agency": "中国质量认证中心"}, {"seq": 34, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2025010720781187", "issueDate": "2026.05.19", "expiry": "2030.03.11", "agency": "中国质量认证中心"}, {"seq": 35, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "特洁尔科技股份有限公司", "no": "2026010720883568", "issueDate": "2026.07.28", "expiry": "2029.11.10", "agency": "中国质量认证中心"}, {"seq": 36, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "厦门安百利科技有限公司", "no": "2025120720122669", "issueDate": "2026.05.22", "expiry": "2029.12.25", "agency": "方圆标志认证集团有限公司"}, {"seq": 37, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "no": "2025180720065570", "issueDate": "2026.01.28", "expiry": "2029.12.19", "agency": "威凯认证检测有限公司"}, {"seq": 38, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "no": "2025180720065333", "issueDate": "2026.01.28", "expiry": "2029.12.18", "agency": "威凯认证检测有限公司"}, {"seq": 39, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "no": "2026180720086520", "issueDate": "2026.08.05", "expiry": "2031.06.30", "agency": "威凯认证检测有限公司"}, {"seq": 40, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "广东樱井科技有限公司", "no": "2025010720758233", "issueDate": "2026.04.03", "expiry": "2029.08.07", "agency": "中国质量认证中心"}, {"seq": 41, "product": "智能坐便器", "producer": "日丰企业（佛山）有限公司", "factory": "广东樱井科技有限公司", "no": "2025010720795304", "issueDate": "2026.05.14", "expiry": "2029.08.15", "agency": "中国质量认证中心"}, {"seq": 42, "product": "电动晾衣架", "producer": "日丰企业（佛山）有限公司", "factory": "广东恋晴智能家居有限公司", "no": "2025181001066170", "issueDate": "2025.12.04", "expiry": "2029.10.13", "agency": "威凯认证检测有限公司"}, {"seq": 43, "product": "净饮机", "producer": "日丰科技有限公司", "factory": "佛山市顺德区碧信环保科技有限公司", "no": "2024010717640783", "issueDate": "2024.06.11", "expiry": "2029.04.18", "agency": "中国质量认证中心"}, {"seq": 44, "product": "管线机", "producer": "日丰科技有限公司", "factory": "宁波福特恩净水设备有限公司", "no": "2026010717865184", "issueDate": "2026.05.15", "expiry": "2031.04.20", "agency": "中国质量认证中心"}, {"seq": 45, "product": "管线机", "producer": "日丰企业（佛山）有限公司", "factory": "宁波福特恩净水设备有限公司", "no": "2025010717823845", "issueDate": "2025.11.06", "expiry": "2030.10.12", "agency": "中国质量认证中心"}]};
+
+/* ========== V7: 外协CCC产品供应商证书台账（来源《证书台账.xlsx》，发证机构：威凯认证检测有限公司） ========== */
+/* ========== V8: CCC产品证书台账（来源《威凯证书台账.xlsx》，发证机构：威凯认证检测有限公司） ========== */
+const CERT_LEDGER={
+  "version": "V8",
+  "name": "CCC产品证书台账-威凯",
+  "updatedAt": "2026-09-30",
+  "agency": "威凯认证检测有限公司",
+  "site": "http://www.cvc.org.cn",
+  "schedule": [5,20],
+  "lastCheck": "2026-09-30",
+  "nextCheck": "",
+  "items": [
+    {"seq": 1, "no": "2020180206018700", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（佛山）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（佛山）有限公司", "issueDate": "2026-08-28", "expiry": "2030-08-16", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 2, "no": "2025180206072627", "cat": "塑料安装盒", "product": "明装式塑料安装盒", "supplier": "日丰企业（佛山）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（佛山）有限公司", "issueDate": "2025-07-25", "expiry": "2030-06-25", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 3, "no": "2021180206021190", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（陕西）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（陕西）有限公司", "issueDate": "2026-02-12", "expiry": "2031-01-15", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 4, "no": "2021180206021191", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（天津）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（天津）有限公司", "issueDate": "2026-02-12", "expiry": "2031-01-15", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 5, "no": "2021180206021193", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（重庆）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（重庆）有限公司", "issueDate": "2025-12-23", "expiry": "2030-11-11", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 6, "no": "2021180206021192", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（黄石）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（黄石）有限公司", "issueDate": "2026-02-12", "expiry": "2031-01-15", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 7, "no": "2024180206053282", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（镇江）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（镇江）有限公司", "issueDate": "2025-01-18", "expiry": "2029-03-11", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 8, "no": "2025180206078342", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "日丰企业（长春）有限公司", "producer": "日丰科技有限公司", "factory": "日丰企业（长春）有限公司", "issueDate": "2025-12-09", "expiry": "2030-11-11", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 9, "no": "2025180206065050", "cat": "塑料安装盒", "product": "暗装式塑料安装盒", "supplier": "咸阳芮萌涵汽车零部件有限公司", "producer": "日丰科技有限公司", "factory": "咸阳芮萌涵汽车零部件有限公司", "issueDate": "2025-01-13", "expiry": "2030-01-12", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 10, "no": "2023180206048370", "cat": "配电箱", "product": "暗装式配电箱(箱体)", "supplier": "中山市威用电气有限公司", "producer": "日丰科技有限公司", "factory": "中山市威用电气有限公司", "issueDate": "2024-09-06", "expiry": "2028-11-22", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 11, "no": "2023180206048266", "cat": "配电箱", "product": "暗装式配电箱(箱体)", "supplier": "中山市威用电气有限公司", "producer": "日丰科技有限公司", "factory": "中山市威用电气有限公司", "issueDate": "2024-09-06", "expiry": "2028-11-20", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 12, "no": "2025180720065217", "cat": "智能坐便器", "product": "智能坐便器", "supplier": "泉州科牧智能厨卫有限公司", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "issueDate": "2026-05-20", "expiry": "2030-01-15", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 13, "no": "2024180720064002", "cat": "智能坐便器", "product": "坐便器", "supplier": "泉州科牧智能厨卫有限公司", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "issueDate": "2026-01-16", "expiry": "2029-12-18", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 14, "no": "2026180720086168", "cat": "智能坐便器", "product": "智能坐便器", "supplier": "泉州科牧智能厨卫有限公司", "producer": "日丰企业（佛山）有限公司", "factory": "泉州科牧智能厨卫有限公司", "issueDate": "2026-07-27", "expiry": "2031-07-26", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+    {"seq": 15, "no": "2024181001060937", "cat": "电动晾衣架", "product": "固定式通用灯具(电动晾衣机(架))", "supplier": "广东恋晴智能家居有限公司", "producer": "日丰企业（佛山）有限公司", "factory": "广东恋晴智能家居有限公司", "issueDate": "2026-04-22", "expiry": "2029-10-13", "agency": "威凯认证检测有限公司", "valid": true, "lastCheck": "2026-09-30"},
+  ],
+  "reports": []
+};
+
+/* ========== data layer (embedded + local delta) ========== */
+const DELTA_KEY='cccV2Delta';
+function loadD(){
+  let delta={};
+  if(!READ_ONLY_DEMO){
+    try{delta=JSON.parse(localStorage.getItem(DELTA_KEY)||'{}')}catch(e){}
+  }
+  const D=JSON.parse(JSON.stringify(APP));
+  delete D.icons;
+  // 本机缓存只对"生成它的那一份文件"生效：一旦换成别的文件（别人发来的新版、你自己导出的新版），
+  // 旧缓存整份作废，避免旧缓存里的删除标记 / 旧数据把新文件里已经内嵌的文件、清单又删掉或覆盖。
+  if((delta.baseId||'')!==(APP.baseId||''))delta={};
+  if(delta.kpi)D.kpi=delta.kpi;
+  if(delta.certStats)D.certStats=delta.certStats;
+  if(delta.progress)D.progress=delta.progress;
+  if(delta.aiAlerts)D.aiAlerts=delta.aiAlerts;
+  if(delta.newProgress)D.newProgress=delta.newProgress;
+  const _cncaVer=(APP.cncaVersion||0);
+  const _deltaVer=(delta.cncaVersion||0);
+  if(_deltaVer===_cncaVer){
+    if(delta.cncaCatalogChanges)D.cncaCatalogChanges=delta.cncaCatalogChanges;
+    if(delta.cncaNotifs)D.cncaNotifs=delta.cncaNotifs;
+  }
+  if(delta.flowSteps)D.flowSteps=delta.flowSteps;
+  if(delta.catalogVersions)D.catalogVersions=delta.catalogVersions;
+  if(delta.catalogCurrentId)D.catalogCurrentId=delta.catalogCurrentId;
+  if(delta.updateLog)D.updateLog=delta.updateLog;
+  if(delta.certTotalRows)D.certTotalRows=delta.certTotalRows;
+  if(delta.certCheck)D.certCheck=delta.certCheck;
+  if(delta.dataUpdatedAt)D.dataUpdatedAt=delta.dataUpdatedAt;
+  if(delta.products&&delta.products.length){
+    const deltaMap={};
+    delta.products.forEach(function(p){deltaMap[p.id]=p;});
+    D.products=D.products.map(function(p){return Object.assign({},p,deltaMap[p.id]||{});});
+  }
+  if(delta.faqItems)D.faqItems=delta.faqItems;
+  if(!D.certLedger)D.certLedger=JSON.parse(JSON.stringify(CERT_LEDGER));
+  if(delta.certLedger)D.certLedger=delta.certLedger;
+  D.deletedIds=(APP.deletedIds||[]).concat(delta.deletedIds||[]).filter(function(v,i,a){return a.indexOf(v)===i});
+  D.extraFiles=(delta.extraFiles||[]).slice();
+  D.files=D.files.filter(f=>!D.deletedIds.includes(f.id)).concat(D.extraFiles);
+  D.searchCounts=delta.searchCounts||{};
+  return D;
+}
+let D=loadD();
+function saveDelta(){
+  if(READ_ONLY_DEMO)return;
+  const delta={
+    kpi:D.kpi,certStats:D.certStats,progress:D.progress,aiAlerts:D.aiAlerts,
+    newProgress:D.newProgress,cncaCatalogChanges:D.cncaCatalogChanges,cncaNotifs:D.cncaNotifs,cncaVersion:(APP.cncaVersion||0),
+    products:D.products,faqItems:D.faqItems,certLedger:D.certLedger,
+    flowSteps:D.flowSteps,catalogVersions:D.catalogVersions,catalogCurrentId:D.catalogCurrentId,updateLog:D.updateLog,certTotalRows:D.certTotalRows,certCheck:D.certCheck,dataUpdatedAt:D.dataUpdatedAt,
+    deletedIds:D.deletedIds,searchCounts:D.searchCounts,extraFiles:(D.extraFiles||[]),baseId:(APP.baseId||'')
+  };
+  try{
+    localStorage.setItem(DELTA_KEY,JSON.stringify(delta));
+  }catch(e){
+    showToast('⚠️ 本机浏览器存储空间不足：新上传的大文件仅本次会话有效，请使用"导出更新版网页"长期保存');
+  }
+}
+
+/* ========== utils ========== */
+function fileById(id){return D.files.find(f=>f.id===id)}
+function folderById(id){return D.folders.find(f=>f.id===id)}
+function folderName(id){const f=folderById(id);return f?f.name:'—'}
+function fileIconHtml(f){
+  const e=String(f.ext||'').toLowerCase();
+  const isWord=(e==='doc'||e==='docx'),isXls=(e==='xls'||e==='xlsx');
+  const cls=e==='pdf'?'pdf':(isWord?'doc':(isXls?'xls':'other'));
+  const ic=e==='pdf'?'📄':(isWord?'📝':(isXls?'📊':'📁'));
+  return '<div class="fi-icon '+cls+'">'+ic+'</div>';
+}
+function fmtSize(kb){return kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}
+function typeLabel(f){
+  const e=String(f.ext||'').toLowerCase();
+  if(e==='pdf')return 'PDF';
+  if(e==='doc'||e==='docx')return 'Word文档';
+  if(e==='xls'||e==='xlsx')return 'Excel表格';
+  if(e==='ppt'||e==='pptx')return 'PPT文档';
+  if(e==='txt')return '文本文件';
+  if(e==='zip'||e==='rar'||e==='7z')return '压缩包';
+  if(e==='jpg'||e==='jpeg'||e==='png'||e==='gif'||e==='bmp'||e==='webp')return '图片';
+  return e?e.toUpperCase()+' 文件':'文件';
+}
+function dataUrlToBlob(dataUrl){
+  const parts=dataUrl.split(',');
+  const mime=parts[0].match(/:(.*?);/)[1];
+  const bin=atob(parts[1]);
+  const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+function downloadFile(id){
+  const f=fileById(id);if(!f)return;
+  if(f.tooLarge||!f.data){
+    showToast('📦 该文件体积较大未内嵌预览，请联系质管中心获取原文件');
+    return;
+  }
+  const a=document.createElement('a');
+  a.href=f.data;a.download=f.name+'.'+f.ext;
+  document.body.appendChild(a);a.click();a.remove();
+  showToast('⬇ 开始下载：'+f.name);
+}
+let viewerBlobUrl=null;
+function viewFile(id){
+  const f=fileById(id);if(!f)return;
+  document.getElementById('viewerTitle').textContent=f.name+'.'+f.ext;
+  const body=document.getElementById('viewerBody');
+  document.getElementById('viewerDownloadBtn').onclick=()=>downloadFile(id);
+  if(viewerBlobUrl){URL.revokeObjectURL(viewerBlobUrl);viewerBlobUrl=null}
+  if(f.tooLarge||!f.data){
+    body.innerHTML='<div style="text-align:center;padding:40px">'
+      +'<div style="font-size:52px;margin-bottom:12px">📦</div>'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">'+escHtml(f.name)+'.'+f.ext+'</div>'
+      +'<div style="font-size:12px;color:var(--text3);margin-bottom:16px">'+typeLabel(f)+' · '+fmtSize(f.size)+' · 上传日期 '+f.date+' · 上传人 '+escHtml(f.uploader)+'</div>'
+      +'<div style="font-size:13px;color:var(--text2);max-width:480px;margin:0 auto;line-height:1.8">📦 该文件体积较大（>'+Math.round(f.size/1024)+'MB），为保证网页打开速度未内嵌在线预览。<br>请联系质管中心获取原文件，或由管理员通过【文件资料管理】重新上传。</div></div>';
+    document.getElementById('viewerDownloadBtn').style.display='none';
+    document.getElementById('viewerModal').classList.add('open');
+    return;
+  }
+  document.getElementById('viewerDownloadBtn').style.display='';
+  if(f.ext==='pdf'){
+    try{
+      viewerBlobUrl=URL.createObjectURL(dataUrlToBlob(f.data));
+      body.innerHTML='<iframe class="file-viewer-frame" src="'+viewerBlobUrl+'#toolbar=1"></iframe>';
+    }catch(e){body.innerHTML='<div class="empty-tip">文件加载失败，请下载后查看</div>'}
+  }else if(f.ext==='xlsx'||f.ext==='xlsm'||f.ext==='csv'){
+    body.innerHTML='<div style="text-align:center;padding:40px">'
+      +'<div style="font-size:48px;margin-bottom:10px">📊</div>'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">'+escHtml(f.name)+'.'+f.ext+'</div>'
+      +'<div style="font-size:12px;color:var(--text3)">正在生成在线预览…</div></div>';
+    document.getElementById('viewerModal').classList.add('open');
+    renderSheetPreview(f,body);
+    return;
+  }else{
+    body.innerHTML='<div style="text-align:center;padding:40px">'
+      +'<div style="font-size:52px;margin-bottom:12px">'+(f.ext==='doc'?'📝':'📊')+'</div>'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">'+f.name+'.'+f.ext+'</div>'
+      +'<div style="font-size:12px;color:var(--text3);margin-bottom:16px">'+typeLabel(f)+' · '+fmtSize(f.size)+' · 上传日期 '+f.date+' · 上传人 '+f.uploader+'</div>'
+      +'<div style="font-size:13px;color:var(--text2)">该格式暂不支持在线预览，请点击下方"下载文件"后使用本地Office打开</div></div>';
+  }
+  document.getElementById('viewerModal').classList.add('open');
+}
+/* ========== 表格在线预览（xlsx / xlsm / csv） ========== */
+function xlsxColIndex(letters){
+  if(!letters)return -1;
+  let n=0;
+  for(let i=0;i<letters.length;i++){n=n*26+(letters.charCodeAt(i)-64)}
+  return n-1;
+}
+function xmlUnesc(s){
+  return String(s==null?'':s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+}
+function csvToRows(text){
+  const lines=String(text||'').split(/\r?\n/);
+  const rows=[];
+  lines.forEach(function(line,li){
+    if(line===''&&li===lines.length-1)return;
+    const out=[];let cur='';let q=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line.charAt(i);
+      if(q){
+        if(ch==='"'){if(line.charAt(i+1)==='"'){cur+='"';i++}else{q=false}}else{cur+=ch}
+      }else{
+        if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else{cur+=ch}
+      }
+    }
+    out.push(cur);
+    rows.push(out);
+  });
+  return rows;
+}
+async function xlsxSheetToRows(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const td=new TextDecoder();
+  const entries={};
+  let pos=0;
+  while(pos<buf.length-4){
+    if(buf[pos]===0x50&&buf[pos+1]===0x4b&&buf[pos+2]===0x03&&buf[pos+3]===0x04){
+      const dv=new DataView(buf.buffer,pos);
+      const method=dv.getUint16(8,true);
+      let compSize=dv.getUint32(18,true);
+      const nameLen=dv.getUint16(26,true);
+      const extraLen=dv.getUint16(28,true);
+      const name=td.decode(buf.slice(pos+30,pos+30+nameLen));
+      const start=pos+30+nameLen+extraLen;
+      if(compSize===0){
+        let q=start;
+        while(q<buf.length-4&&!(buf[q]===0x50&&buf[q+1]===0x4b&&(buf[q+2]===0x03||buf[q+2]===0x01||buf[q+2]===0x05)))q++;
+        compSize=q-start;
+      }
+      if(!entries[name])entries[name]={method:method,start:start,size:compSize};
+      pos=start+compSize;
+    }else{pos++}
+  }
+  async function inflate(name){
+    const e=entries[name];
+    if(!e)return '';
+    const raw=buf.slice(e.start,e.start+e.size);
+    if(e.method===0)return td.decode(raw);
+    const ds=new DecompressionStream('deflate-raw');
+    return await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();
+  }
+  const sharedNames=Object.keys(entries).filter(function(n){return n.endsWith('sharedStrings.xml')});
+  let strings=[];
+  if(sharedNames.length){
+    const ss=await inflate(sharedNames[0]);
+    strings=(ss.match(/<si>[\s\S]*?<\/si>/g)||[]).map(function(m){
+      return (m.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(function(t){return xmlUnesc(t.replace(/<[^>]+>/g,''))}).join('');
+    });
+  }
+  const sheetNames=Object.keys(entries).filter(function(n){return /^xl\/worksheets\/sheet\d*\.xml$/.test(n)}).sort();
+  if(!sheetNames.length)throw new Error('未找到工作表');
+  const sheetXml=await inflate(sheetNames[0]);
+  const raw=[];let maxCol=0;
+  (sheetXml.match(/<row(?:\s[^>]*)?>[\s\S]*?<\/row>/g)||[]).forEach(function(rowXml){
+    const cells=[];let auto=0;
+    (rowXml.match(/<c(?:\s[^>]*)?>[\s\S]*?<\/c>|<c(?:\s[^>]*)?\/>/g)||[]).forEach(function(c){
+      const refM=c.match(/r="([A-Z]+)\d+"/);
+      let ci=refM?xlsxColIndex(refM[1]):auto;
+      if(ci<0)ci=auto;
+      auto=ci+1;
+      const t=(c.match(/t="(\w+)"/)||[])[1];
+      let val='';
+      if(t==='inlineStr'){
+        val=((c.match(/<is>[\s\S]*?<\/is>/)||[])[0]||'');
+        val=(val.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(function(x){return x.replace(/<[^>]+>/g,'')}).join('');
+      }else{
+        const vM=c.match(/<v>([\s\S]*?)<\/v>/);
+        if(vM){
+          if(t==='s')val=strings[parseInt(vM[1],10)]||'';
+          else val=vM[1];
+        }
+      }
+      cells[ci]=xmlUnesc(val);
+      if(ci+1>maxCol)maxCol=ci+1;
+    });
+    raw.push(cells);
+  });
+  const rows=raw.map(function(r){const a=[];for(let i=0;i<maxCol;i++)a.push(r[i]===undefined?'':r[i]);return a});
+  return {rows:rows,sheetName:'sheet1'};
+}
+/* ========== 总台账：管理员在线编辑（新增/删除/修改行） ========== */
+function certTotalIsEditable(f){ return !!f && f.id==='f-cert-ledger-total' && isAdmin(); }
+function certTotalRows(){
+  if(!D.certTotalRows)D.certTotalRows=[];
+  return D.certTotalRows;
+}
+function certTotalSetCell(r,c,v){
+  const rows=certTotalRows();
+  if(!rows[r])rows[r]=[];
+  rows[r][c]=v;
+}
+function certTotalAddRow(){
+  const rows=certTotalRows();
+  let cols=0;rows.forEach(function(x){if(x.length>cols)cols=x.length});
+  if(!cols)cols=8;
+  const a=[];for(let i=0;i<cols;i++)a.push('');
+  rows.push(a);
+  renderSheetPreview(certLedgerTotalFile(),document.getElementById('viewerBody'));
+  showToast('➕ 已新增一行：直接点单元格填写，完成后点「💾 保存修改」');
+}
+function certTotalDeleteRow(r){
+  const rows=certTotalRows();
+  if(r<0||r>=rows.length)return;
+  if(!confirm('确认删除第 '+(r+1)+' 行？'))return;
+  rows.splice(r,1);
+  renderSheetPreview(certLedgerTotalFile(),document.getElementById('viewerBody'));
+  showToast('🗑️ 已删除该行，点「💾 保存修改」后长期生效');
+}
+function certTotalSave(){
+  saveDelta();
+  showToast('✅ 总台账在线修改已保存，所有人看到的都是这一版');
+}
+function certTotalReset(){
+  if(!confirm('确认还原为上传文件里的原始内容？在线新增 / 删除 / 修改的内容将被清除。'))return;
+  D.certTotalRows=null;
+  saveDelta();
+  renderSheetPreview(certLedgerTotalFile(),document.getElementById('viewerBody'));
+  showToast('↺ 已还原为文件原始内容');
+}
+async function renderSheetPreview(f,body){
+  try{
+    const blob=dataUrlToBlob(f.data);
+    const ext=String(f.ext).toLowerCase();
+    const isLedger=!!f&&f.id==='f-cert-ledger-total';
+    const editable=isLedger&&isAdmin();
+    let rows=[];
+    if(isLedger && D.certTotalRows && D.certTotalRows.length){
+      rows=D.certTotalRows.map(function(r){return r.slice()});
+    }else if(ext==='csv'){
+      rows=csvToRows(await blob.text());
+    }else{
+      const ff=new File([blob],(f.name||'sheet')+'.'+ext,{type:blob.type||'application/octet-stream'});
+      const r=await xlsxSheetToRows(ff);
+      rows=r.rows;
+    }
+    if(editable && !D.certTotalRows)D.certTotalRows=rows.map(function(r){return r.slice()});
+    if(!rows.length||!rows.some(function(r){return r.length})){
+      body.innerHTML='<div class="empty-tip">表格内容为空，请点击下方"下载文件"后查看</div>';
+      return;
+    }
+    const totalR=rows.length;
+    let cols=0;rows.forEach(function(r){if(r.length>cols)cols=r.length});
+    const MAXR=1000,MAXC=80;
+    const trunc=totalR>MAXR||cols>MAXC;
+    const view=rows.slice(0,MAXR).map(function(r){return r.slice(0,MAXC)});
+    let html='<div style="font-size:12px;color:var(--text2);margin-bottom:8px">📊 <b>'+escHtml(f.name)+'.'+f.ext+'</b> 在线预览 · 共 '+totalR+' 行 × '+cols+' 列'
+      +(trunc?('（为保证速度仅显示前 '+MAXR+' 行 / '+MAXC+' 列，完整内容请下载）'):'')
+      +' · '+fmtSize(f.size)+' · 上传 '+escHtml(String(f.date||''))+' · '+escHtml(String(f.uploader||''))
+      +(editable?' <span class="badge badge-blue" style="font-size:10px">管理模式 · 可在线编辑</span>':'')+'</div>';
+    if(editable){
+      html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
+        +'<button class="mini-btn primary" onclick="uploadCertLedgerTotal()">⬆ 上传 / 更新总台账文件</button>'
+        +'<button class="mini-btn primary" onclick="certTotalAddRow()">➕ 在线新增一行</button>'
+        +'<button class="mini-btn" onclick="certTotalSave()">💾 保存修改</button>'
+        +'<button class="mini-btn" onclick="certTotalReset()">↺ 还原为文件原始内容</button>'
+        +'<button class="mini-btn danger" onclick="deleteCertLedgerTotal()">🗑 删除总台账文件</button>'
+        +'<span style="font-size:11px;color:var(--text3)">单元格可直接点开修改；删除某行点该行最左侧「🗑」；改完记得点「💾 保存修改」</span>'
+        +'</div>';
+    }
+    html+='<div style="overflow:auto;max-height:62vh;border:1px solid var(--border);border-radius:8px;background:#fff">'
+      +'<table class="data-table" style="font-size:12px;white-space:nowrap">';
+    view.forEach(function(r,ri){
+      html+='<tr>';
+      if(editable){
+        html+=(ri===0)?('<th style="position:sticky;top:0;background:#F8FAFC;z-index:1;width:46px">操作</th>'):('<td style="text-align:center"><button class="mini-btn danger" style="padding:0 6px" onclick="certTotalDeleteRow('+ri+')">🗑</button></td>');
+      }
+      html+=r.map(function(c,ci){
+        const v=escHtml(String(c==null?'':c));
+        if(ri===0)return '<th style="position:sticky;top:0;background:#F8FAFC;z-index:1">'+v+'</th>';
+        if(editable)return '<td contenteditable="true" oninput="certTotalSetCell('+ri+','+ci+',this.innerText)" style="background:#FFFDF7;min-width:70px">'+v+'</td>';
+        return '<td>'+v+'</td>';
+      }).join('')+'</tr>';
+    });
+    html+='</table></div>';
+    html+='<div style="font-size:11px;color:var(--text3);margin-top:8px">提示：在线预览/编辑按数据还原，不含原表的合并单元格 / 颜色 / 公式等格式；需要完整格式请点击下方「⬇ 下载文件」用 Excel 打开。</div>';
+    body.innerHTML=html;
+  }catch(e){
+    body.innerHTML='<div style="text-align:center;padding:32px">'
+      +'<div style="font-size:48px;margin-bottom:10px">📊</div>'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">'+escHtml(f.name)+'.'+f.ext+'</div>'
+      +'<div style="font-size:12px;color:var(--text3);line-height:1.8">该表格暂无法在线解析（'+escHtml(String(e&&e.message||''))+'）<br>请点击下方「⬇ 下载文件」后用 Excel 打开</div></div>';
+  }
+}
+function closeViewer(){
+  document.getElementById('viewerModal').classList.remove('open');
+  if(viewerBlobUrl){URL.revokeObjectURL(viewerBlobUrl);viewerBlobUrl=null}
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function highlight(text,kw){
+  const idx=text.indexOf(kw);
+  if(idx<0)return escHtml(text.slice(0,120));
+  const s=Math.max(0,idx-50);
+  return escHtml(text.slice(s,idx))+'<mark>'+escHtml(kw)+'</mark>'+escHtml(text.slice(idx+kw.length,idx+kw.length+70));
+}
+function escHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ========== navigation (V1 compatible) ========== */
+function navigateTo(page,sub){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-sub-item').forEach(n=>n.classList.remove('active'));
+  const pageEl=document.getElementById('page-'+page);
+  if(pageEl)pageEl.classList.add('active');
+  if(page==='dashboard'){
+    const nav=document.querySelector('.nav-item[onclick="navigateTo(\'dashboard\')"]');
+    if(nav)nav.classList.add('active');
+  }else if(page==='ai'){
+    const nav=document.querySelector('.nav-item[onclick="navigateTo(\'ai\')"]');
+    if(nav)nav.classList.add('active');
+  }else{
+    document.querySelectorAll('.nav-item[data-page="'+page+'"]').forEach(n=>{
+      n.classList.add('active');
+      if(!n.classList.contains('expanded'))toggleSub(n);
+    });
+    if(sub){
+      document.querySelectorAll('.nav-sub-item').forEach(n=>{
+        const oc=n.getAttribute('onclick')||'';
+        if(oc.includes("'"+page+"'")&&oc.includes("'"+sub+"'"))n.classList.add('active');
+      });
+    }
+  }
+  if(sub){
+    setTimeout(()=>{
+      const target=document.querySelector('[data-sub="'+sub+'"]');
+      if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    },100);
+  }
+  document.querySelector('.main').scrollTop=0;
+}
+function toggleSub(el){
+  el.classList.toggle('expanded');
+  const sub=el.nextElementSibling;
+  if(sub&&sub.classList.contains('nav-sub'))sub.classList.toggle('open');
+}
+function gotoAlerts(){
+  navigateTo('ai');
+  setTimeout(()=>{
+    const t=document.getElementById('aiAlertPanel');
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  },150);
+}
+function gotoProgress(){
+  navigateTo('certification','progress');
+  setTimeout(()=>{
+    const t=document.getElementById('progressKanban');
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  },150);
+}
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 24px;border-radius:8px;font-size:13px;z-index:9999;animation:fadeIn .3s;max-width:600px';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},2400);
+}
+
+/* ========== KPI / dashboard render ========== */
+function kpiCertValidTotal(){
+  return (D.certStats||[]).reduce(function(s,x){return s+(parseInt(x.n,10)||0)},0);
+}
+function kpiOngoingTotal(){
+  return (D.newProgress||[]).length;
+}
+function renderKPI(){
+  const k=D.kpi;
+  document.getElementById('kpiCatValue').textContent=k.cat.value;
+  document.getElementById('kpiCatLabel').textContent=k.cat.label;
+  document.getElementById('kpiCatSubs').textContent=k.cat.subs.join('、');
+  document.getElementById('kpiValid').textContent=kpiCertValidTotal();
+  document.getElementById('kpiInvalid').textContent=k.certs.invalid;
+  document.getElementById('kpiOngoing').textContent=kpiOngoingTotal();
+  document.getElementById('kpiExpiring').textContent=k.expiring;
+}
+const CHART_COLORS=['#3B82F6','#10B981','#F59E0B','#8B5CF6','#EF4444','#06B6D4','#F97316','#84CC16','#EC4899','#6366F1'];
+let certPieChart=null;
+function renderCertStats(){
+  const stats=D.certStats;
+  const total=stats.reduce((s,x)=>s+x.n,0);
+  document.getElementById('certTotalBadge').textContent='共 '+total+' 份证书';
+  const el=document.getElementById('chartCertPie');
+  if(!el)return;
+  if(certPieChart)certPieChart.destroy();
+  certPieChart=new Chart(el,{
+    type:'doughnut',
+    data:{
+      labels:stats.map(s=>s.c+'('+s.n+'份)'),
+      datasets:[{data:stats.map(s=>s.n),backgroundColor:stats.map((s,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderWidth:0}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,pointStyle:'circle',font:{size:11}}}}
+    }
+  });
+}
+function renderLawFiles(){
+  const law=D.files.filter(f=>f.tags.includes('法律法规')).sort((a,b)=>{
+    if(a.pinned&&!b.pinned)return -1;
+    if(!a.pinned&&b.pinned)return 1;
+    return b.date.localeCompare(a.date);
+  });
+  const html=law.map(f=>fileRowHtml(f,false)).join('')||'<div class="empty-tip">暂无文件</div>';
+  document.getElementById('lawFileList').innerHTML=html;
+}
+function fileRowHtml(f,withFolder){
+  const pin=f.pinned?'<span class="pin">📌置顶</span>':'';
+  const folder=withFolder?'<span>📂 '+escHtml(folderName(f.folder))+'</span>':'';
+  return '<div class="file-item">'+fileIconHtml(f)
+    +'<div class="fi-main"><div class="fi-name" title="'+escHtml(f.name)+'">'+escHtml(f.name)+pin+'</div>'
+    +'<div class="fi-meta"><span>'+typeLabel(f)+'</span><span>'+fmtSize(f.size)+'</span><span>上传 '+f.date+'</span><span>上传人 '+escHtml(f.uploader)+'</span>'+folder+'</div></div>'
+    +'<div class="fi-actions"><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">👁 查看</button>'
+    +'<button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</button>'
+    +'<button class="mini-btn danger admin-only" onclick="deleteFile(\''+f.id+'\')">🗑 删除</button></div></div>';
+}
+function cncaSafeUrl(u){
+  const s=String(u||'').replace(/[\\'"]/g,'').trim();
+  return s||'https://www.cnca.gov.cn/hlwfw/ywzl/qzxcprz/index.html';
+}
+function cncaSourceLink(u){
+  return '<a class="ai-link" onclick="window.open(\''+cncaSafeUrl(u)+'\',\'_blank\')">🔗 查看官网原文</a>';
+}
+function renderAlerts(){
+  // ===== 1. 目录变动（重要）：来自 cnca.gov.cn《目录描述与界定》最新2条 =====
+  const catChanges=(D.cncaCatalogChanges||[]).slice(0,2);
+  const catalogBox=document.getElementById('catalogChanges');
+  if(catalogBox){
+    if(catChanges.length){
+      catalogBox.innerHTML=catChanges.map(c=>
+        '<div class="alert-item ai"><div class="ai-icon">📋</div><div class="ai-content">'
+        +'<div class="ai-title">'+escHtml(c.title)+'</div>'
+        +'<div class="ai-meta"><span>📅 发布时间：'+escHtml(c.date||'')+'</span><span class="badge badge-red">'+escHtml(c.tag||'目录描述与界定')+'</span>'
+        +((c.summary||c.diff)?'<span style="color:var(--text2)">'+escHtml(c.summary||c.diff)+'</span>':'')
+        +cncaSourceLink(c.url)+'</div></div></div>'
+      ).join('');
+    }else{
+      catalogBox.innerHTML='<div class="alert-empty">暂无来自 CNCA 官网的目录变动通知，请跳转上方“🌐 跳转CNCA”核验</div>';
+    }
+  }
+  // ===== 2. 通知公告（关注）：来自 cnca.gov.cn《通知公告》最新3条 =====
+  const notifs=(D.cncaNotifs||[]).slice(0,3);
+  const notifBox=document.getElementById('notifAnnounce');
+  if(notifBox){
+    if(notifs.length){
+      notifBox.innerHTML=notifs.map(n=>
+        '<div class="cnca-news-item"><div class="cn-title">'+escHtml(n.title)+'</div>'
+        +'<div class="cn-meta"><span>📅 发布时间：'+escHtml(n.date||'')+'</span><span class="badge badge-yellow">'+escHtml(n.tag||'通知公告')+'</span>'
+        +(n.summary?'<span style="color:var(--text2)">'+escHtml(n.summary)+'</span>':'')
+        +cncaSourceLink(n.url)+'</div></div>'
+      ).join('');
+    }else{
+      notifBox.innerHTML='<div class="alert-empty">暂无来自 CNCA 官网的通知公告，请跳转上方“🌐 跳转CNCA”核验</div>';
+    }
+  }
+  // ===== 3. 到期预警（每月5日、20日自动检索《日丰CCC证书总台账》，低于90天预警） =====
+  certCheckEnsureRows();
+  const checkResult=certCheckRun();
+  renderCertCheckLine();
+  const expiring=checkResult.expired.concat(checkResult.expiring);
+  const expBox=document.getElementById('expiringAlerts');
+  if(expBox){
+    if(expiring.length){
+      expBox.innerHTML=expiring.map(function(c){
+        const isExpired=(c.daysLeft<0);
+        return '<div class="alert-item '+(isExpired?'warning':'warning')+'"><div class="ai-icon">'+(isExpired?'⛔':'⚠️')+'</div><div class="ai-content">'
+        +'<div class="ai-title">【'+(isExpired?'已过期':'到期预警')+'】'+escHtml(c.category)+'CCC证书（编号'+escHtml(c.no)+'）'+(isExpired?('已于'+escHtml(c.expiry)+'到期'):('将于'+escHtml(c.expiry)+'到期'))+'（剩'+c.daysLeft+'天）</div>'
+        +'<div class="ai-meta"><span>📂 '+escHtml(c.producer)+'</span><span>📅 发证 '+escHtml(c.issue)+'</span>'
+        +'<span class="badge '+(isExpired?'badge-red':'badge-yellow')+'">'+(isExpired?'已过期':'90天内到期')+'</span></div></div></div>';
+      }).join('');
+    }else{
+      const ck=D.certCheck||{};
+      expBox.innerHTML='<div class="alert-empty">✅ 检索时间 '+escHtml(ck.lastCheck||'—')+' ｜ 依据《日丰CCC证书总台账》共检索 '+((ck.total)||0)+' 本证书，90天内暂无证书到期</div>';
+    }
+  }
+  // ===== AI智能中心 预警面板（合并显示） =====
+  const panel=document.getElementById('aiAlertPanel');
+  if(panel){
+    const mergedHtml=(expiring.length?expiring.slice(0,5).map(c=>
+      '<div style="margin-bottom:8px;padding:10px 12px;background:#FEE2E2;border-radius:8px;border-left:3px solid var(--danger)">'
+      +'<strong>⚠️ '+escHtml(c.title||('【到期预警】'+c.category+'CCC证书（编号'+c.no+'）将于'+c.expiry.slice(0,7).replace('.','年')+'月到期'))+'</strong>'
+      +'<br><span style="font-size:11px;color:var(--text3)">📂 '+escHtml(c.producer)+' · 📅 '+escHtml(c.expiry)+' · 剩'+c.daysLeft+'天</span></div>'
+    ).join(''):'<div style="margin-bottom:8px;padding:10px;background:#D1FAE5;border-radius:8px;color:var(--success-dark);font-size:13px">✅ 【90天内暂无证书到期】</div>')
+    +(catChanges.length?catChanges.slice(0,2).map(c=>
+      '<div style="margin-bottom:8px;padding:10px 12px;background:#FEF3C7;border-radius:8px;border-left:3px solid var(--warning)">'
+      +'<strong>📋 '+escHtml(c.title)+'</strong>'
+      +'<br><span style="font-size:11px;color:var(--text3)">目录变动 · '+c.date+' · <a style="color:var(--primary)" onclick="window.open(\''+c.url+'\',\'_blank\')">查看完整</a></span></div>'
+    ).join(''):'')
+    +(notifs.length?notifs.slice(0,3).map(n=>
+      '<div style="margin-bottom:8px;padding:10px 12px;background:#EFF6FF;border-radius:8px;border-left:3px solid var(--primary)">'
+      +'<strong>📢 '+escHtml(n.title)+'</strong>'
+      +'<br><span style="font-size:11px;color:var(--text3)">'+escHtml(n.tag||'通知公告')+' · '+n.date+' · <a style="color:var(--primary)" onclick="window.open(\''+n.url+'\',\'_blank\')">查看</a></span></div>'
+    ).join(''):'');
+    panel.innerHTML=mergedHtml;
+  }
+  renderUpdateBadge();
+  // V4: 内容有更新自动推送到企微群
+  pushWeComAlerts(expiring,catChanges,notifs);
+}
+const STAGE_BADGE={'blue':'badge-blue','yellow':'badge-yellow','green':'badge-green','red':'badge-red'};
+const BAR_CLASS={'blue':'','yellow':'warning','green':'success','red':'danger'};
+/* 企业微信推送必须由后续服务端任务执行，浏览器端不得保存 Webhook 或访问凭据。 */
+function pushWeComAlerts(){return;}
+const STAGE_OPTIONS=[
+  {v:'资料/样品准备',pct:20,color:'blue'},
+  {v:'产品检测中',pct:40,color:'blue'},
+  {v:'样品复测',pct:50,color:'yellow'},
+  {v:'出具报告中',pct:60,color:'blue'},
+  {v:'已获证',pct:100,color:'green'},
+  {v:'暂停申请',pct:0,color:'red'},
+];
+function stageColorOf(stage){
+  const st=String(stage||'');
+  const hit=STAGE_OPTIONS.filter(function(o){return o.v===st})[0];
+  let key=hit?hit.color:'';
+  if(!key){
+    if(st.indexOf('已获证')>=0||st.indexOf('完成')>=0||st.indexOf('发证')>=0)key='green';
+    else if(st.indexOf('复测')>=0)key='yellow';
+    else if(st.indexOf('暂停')>=0)key='red';
+    else key='blue';
+  }
+  return {badge:(STAGE_BADGE[key]||'badge-blue'),bar:(BAR_CLASS[key]||'')};
+}
+function renderProgress(){
+  // 首页认证进度概览实时同步"新申请产品进度"数据，产品名称、进度保持一致
+  const rows=D.newProgress||[];
+  document.getElementById('progressList').innerHTML=rows.length?rows.map((r,i)=>{
+    const c=stageColorOf(r.stage);
+    return '<div style="margin-bottom:14px"><div class="flex-between" style="margin-bottom:8px;align-items:center;gap:8px">'
+      +'<span style="font-size:14px;font-weight:700;flex:1;color:var(--text1)">'+escHtml(r.product)+'</span>'
+      +'<span class="badge '+c.badge+'" style="font-size:12px;padding:4px 12px">'+escHtml(r.stage)+' '+r.pct+'%</span></div>'
+      +'<div class="progress-bar"><div class="progress-fill '+(c.bar||'')+'" style="width:'+r.pct+'%"></div></div>'
+      +'<div class="admin-only-block" style="font-size:11px;color:var(--text3);margin-top:4px">维护提示：当前进度与“新申请产品进度”实时同步</div></div>';
+  }).join(''):'<div class="empty-tip">暂无进行中的认证项目</div>';
+}
+function updateStage(idx,sel){
+  const opt=sel.options[sel.selectedIndex];
+  D.progress[idx].stage=opt.value;
+  D.progress[idx].pct=parseInt(opt.getAttribute('data-pct'))||0;
+  D.progress[idx].color=opt.getAttribute('data-color')||'blue';
+  saveDelta();renderProgress();
+  showToast('✅ 阶段已更新为「'+D.progress[idx].stage+'」（'+D.progress[idx].pct+'%）');
+}
+
+/* ========== standards folders ========== */
+/* V7: “产品标准文件”——只保留1个文件夹，聚合“CCC产品分类”模块中所有产品的标准 */
+function stdFolderFiles(){
+  const prods=D.products||[];
+  const prodNames=prods.map(p=>p.name);
+  const legacyFolders=(D.folders||[]).map(fd=>fd.id);
+  return D.files.filter(f=>{
+    const tags=f.tags||[];
+    if(tags.includes('获证产品清单')||tags.includes('型式报告'))return false;
+    const noRaw=(f.no&&f.no!=='—')?String(f.no):'';
+    const nm=noRaw+' '+(f.name||'');
+    const looksStd=/^(GB|GB\/T|GB／T|GBT|CNCA|JB|QB|JG|CJ|SN|ISO|IEC)/i.test((noRaw||String(f.name||'')).trim())
+      ||/标准/.test(nm)||/^GB[／\/]?T?\s?\d/i.test(String(f.name||'').trim());
+    const isStd=tags.includes('标准')||tags.includes('产品标准文件')||looksStd;
+    if(!isStd)return false;
+    if(tags.includes('产品标准文件'))return true;
+    // ① “CCC产品分类”模块：产品文件夹内的标准
+    const inProd=prods.some(p=>f.folder===p.id||(f.folderAlias||[]).includes(p.id));
+    if((inProd||tags.includes('CCC产品详情'))&&prodNames.some(n=>tags.includes(n)))return true;
+    // ② 兼容原“标准文件夹”内的标准（并入同一文件夹，避免标准遗漏）
+    if(f.folder&&legacyFolders.includes(f.folder))return true;
+    return false;
+  }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+}
+function stdFileProduct(f){
+  const names=['塑料安装盒','智能坐便器','燃气管','配电箱','电动晾衣架','反渗透净饮机','管线机','广宣品'];
+  const hit=(f.tags||[]).filter(t=>names.includes(t));
+  return hit.length?hit.join('、'):'—';
+}
+function stdNoOf(f){
+  const n=String(f.no==null?'':f.no).trim();
+  if(n&&n!=='—')return n;
+  const m=/^([A-Za-z]{2,6}[\/／]?T?\s?\d[\d.\-—]*)/.exec(String(f.name||'').trim());
+  return m?m[1].replace(/\s+$/,''):'—';
+}
+/* ========== V1 新增：产品标准台账（依据“产品标准文件”自动生成 · 随标准变动自动更新） ========== */
+function stdFolderIcon(size,cls){
+  const s=size||84;
+  const src=((typeof ICONS!=='undefined'&&ICONS)?ICONS['jzh']:'')||'';
+  if(src)return '<img'+(cls?' class="'+cls+'"':'')+' src="'+src+'" alt="产品标准文件" style="width:'+s+'px;height:'+s+'px;object-fit:cover;border-radius:'+(s>40?'12px':'7px')+';'+(s>40?'margin-bottom:12px;':'')+'">';
+  const gid='stdIco'+s+'_'+Math.floor(Math.random()*100000);
+  const mb=(s>40?'margin:0 auto 12px;':'margin:0 4px 0 0;');
+  const rd=(s>40?'14px':'7px');
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 84 84" role="img" aria-label="产品标准文件" style="display:inline-block;'+mb+'border-radius:'+rd+';'+(s>40?'box-shadow:var(--shadow);':'')+'">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>'
+    +'<rect width="84" height="84" rx="14" fill="url(#'+gid+')"/>'
+    +'<path d="M16 30a4 4 0 0 1 4-4h12.2a4 4 0 0 1 2.9 1.2l3.1 3.3H64a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V30z" fill="#ffffff" opacity="0.96"/>'
+    +'<rect x="26" y="43" width="32" height="3.4" rx="1.7" fill="#2563EB" opacity="0.55"/>'
+    +'<rect x="26" y="51.5" width="22" height="3.4" rx="1.7" fill="#2563EB" opacity="0.4"/>'
+    +'</svg>';
+}
+function stdNoNorm(no){
+  let s=String(no==null?'':no);
+  s=s.replace(/[／]/g,'/').replace(/[：]/g,':').replace(/[—–]/g,'-');
+  s=s.replace(/^GB\s*\/?\s*T\b/i,'GB/T');
+  s=s.replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').replace(/\/\s+/g,'/').trim();
+  return s;
+}
+function stdNameOf(f,no){
+  let n=String((f&&f.name)||'').trim();
+  const key=String(stdNoNorm(no)||'').toLowerCase().replace(/[^a-z0-9.]/g,'');
+  if(key){
+    let acc='',cut=-1;
+    const lim=Math.min(n.length,60);
+    for(let i=0;i<lim;i++){
+      const c=n.charAt(i).toLowerCase();
+      if(/[a-z0-9.]/.test(c))acc+=c;
+      if(acc===key){cut=i+1;break}
+      if(acc.length>key.length)break;
+    }
+    if(cut>0)n=n.slice(cut).replace(/^[\s\-–—:：()（）]+/,'');
+  }
+  return n.trim()||String((f&&f.name)||'');
+}
+function stdPubInfo(f){
+  const pages=((typeof D!=='undefined'&&D&&D.docText&&D.docText[f.id])||[]);
+  const lim=Math.min(pages.length,4);
+  for(let i=0;i<lim;i++){
+    const m=/(\d{4})\s*[-—年]\s*(\d{1,2})\s*[-—月]\s*(\d{1,2})\s*日?\s*发布/.exec(pages[i]||'');
+    if(m)return {text:m[1]+'-'+p2(parseInt(m[2],10))+'-'+p2(parseInt(m[3],10)),src:'正文抓取'};
+  }
+  const ym=/(?:[-—:：])(\d{4})(?![0-9])/.exec(stdNoNorm(stdNoOf(f)));
+  if(ym)return {text:ym[1]+'年',src:'编号年份'};
+  const ym2=/[（(]\s*(\d{4})\s*[)）]/.exec(String((f&&f.name)||''));
+  if(ym2)return {text:ym2[1]+'年',src:'编号年份'};
+  if(f&&f.date)return {text:f.date,src:'上传日期'};
+  return {text:'—',src:''};
+}
+function stdProducts(f){
+  const set=[];
+  const push=function(x){if(x&&set.indexOf(x)<0)set.push(x)};
+  const pages=((typeof D!=='undefined'&&D&&D.docText&&D.docText[f.id])||[]);
+  let txt='';
+  const lim=Math.min(pages.length,12);
+  for(let i=0;i<lim;i++)txt+=' '+(pages[i]||'');
+  const prods=(D.products||[]);
+  prods.forEach(function(p){if(txt.indexOf(p.name)>=0)push(p.name)});
+  const bridge={'安装盒':'塑料安装盒','电器附件':'塑料安装盒','外壳':'塑料安装盒','波纹软管':'燃气管','燃气用具':'燃气管','坐便器':'智能坐便器','配电箱':'配电箱'};
+  Object.keys(bridge).forEach(function(k){if(txt.indexOf(k)>=0)push(bridge[k])});
+  (f.tags||[]).forEach(function(t){if(prods.some(function(p){return p.name===t}))push(t)});
+  const legacy={'f-jzh':'塑料安装盒','f-pdx':'配电箱','f-rqg':'燃气管','f-zdb':'智能坐便器'};
+  if(f.folder&&legacy[f.folder])push(legacy[f.folder]);
+  const pf=prods.filter(function(p){return p.id===f.folder})[0];
+  if(pf)push(pf.name);
+  return set.length?set:['—'];
+}
+function stdLedger(){
+  const files=stdFolderFiles();
+  const map={},order=[];
+  const rank={'正文抓取':3,'编号年份':2,'上传日期':1,'':0};
+  files.forEach(function(f){
+    const no=stdNoNorm(stdNoOf(f));
+    if(!map[no]){map[no]={no:no,files:[],names:[],pub:null,prods:[]};order.push(no)}
+    const r=map[no];
+    r.files.push(f);
+    const nm=stdNameOf(f,no);if(nm)r.names.push(nm);
+    const pi=stdPubInfo(f);
+    if(!r.pub||(rank[pi.src]||0)>(rank[r.pub.src]||0))r.pub=pi;
+    stdProducts(f).forEach(function(p){if(p!=='—'&&r.prods.indexOf(p)<0)r.prods.push(p)});
+  });
+  return order.map(function(k){
+    const r=map[k];
+    const name=r.names.slice().sort(function(a,b){return b.length-a.length})[0]||'—';
+    r.files.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+    return {no:r.no,name:name,pub:(r.pub||{text:'—',src:''}),prods:r.prods,count:r.files.length,file:r.files[0]};
+  });
+}
+/* ========== V2 修订：产品标准台账改为“图标入口”——点击查看 / 直接下载（不再平铺展示） ========== */
+function stdLedgerIcon(size,cls){
+  const s=size||84;
+  const gid='stdLed'+s+'_'+Math.floor(Math.random()*100000);
+  const mb=(s>40?'margin:0 auto 12px;':'margin:0 4px 0 0;');
+  const rd=(s>40?'14px':'7px');
+  return '<svg'+(cls?' class="'+cls+'"':'')+' width="'+s+'" height="'+s+'" viewBox="0 0 84 84" role="img" aria-label="产品标准台账" style="display:inline-block;'+mb+'border-radius:'+rd+';'+(s>40?'box-shadow:var(--shadow);':'')+'">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>'
+    +'<rect width="84" height="84" rx="14" fill="url(#'+gid+')"/>'
+    +'<rect x="21" y="13" width="42" height="58" rx="5" fill="#ffffff" opacity="0.97"/>'
+    +'<path d="M21 18a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v8H21z" fill="#2563EB" opacity="0.85"/>'
+    +'<rect x="27" y="34" width="13" height="7" rx="1.8" fill="#93C5FD"/>'
+    +'<rect x="44" y="34" width="13" height="7" rx="1.8" fill="#BFDBFE"/>'
+    +'<rect x="27" y="45" width="13" height="7" rx="1.8" fill="#BFDBFE"/>'
+    +'<rect x="44" y="45" width="13" height="7" rx="1.8" fill="#93C5FD"/>'
+    +'<rect x="27" y="56" width="13" height="7" rx="1.8" fill="#BFDBFE"/>'
+    +'<rect x="44" y="56" width="13" height="7" rx="1.8" fill="#BFDBFE"/>'
+    +'</svg>';
+}
+function stdLedgerTableHtml(){
+  const rows=stdLedger();
+  if(!rows.length)return '<div class="empty-tip">暂无标准文件，管理模式下上传标准后自动生成台账</div>';
+  const chip=function(s){return s?' <span class="ai-chip" style="font-size:9px;padding:0 5px">'+escHtml(s)+'</span>':''};
+  return '<div style="overflow-x:auto"><table class="data-table" style="font-size:12px"><thead><tr>'
+    +'<th style="width:40px">序号</th><th style="width:150px">标准编号</th><th>标准名称</th><th style="width:126px">标准发布时间</th><th style="width:140px">相关产品</th><th style="width:52px">文件</th><th style="width:250px">文件清单（查看 / 下载 / 删除）</th>'
+    +'</tr></thead><tbody>'
+    +rows.map(function(r,ri){
+      const prods=r.prods.length?r.prods.map(function(p){return '<span class="badge badge-blue" style="font-size:11px">'+escHtml(p)+'</span>'}).join(' '):'—';
+      const filesHtml=(r.files||[]).map(function(f){
+        const nm=String(f.name||'');
+        return '<div style="margin:2px 0;white-space:nowrap">'
+          +'<a class="link" onclick="viewFile(\''+f.id+'\')" title="'+escHtml(nm)+'">👁 '+escHtml(nm.length>20?nm.slice(0,20)+'…':nm)+'</a> '
+          +'<a class="link" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</a>'
+          +'<a class="link admin-only" onclick="deleteFile(\''+f.id+'\')">🗑 删除</a></div>';
+      }).join('');
+      return '<tr><td>'+(ri+1)+'</td><td><strong>'+escHtml(r.no)+'</strong></td><td>'+escHtml(r.name)+'</td><td>'+escHtml(r.pub.text)+chip(r.pub.src)+'</td>'
+        +'<td>'+prods+'</td><td>'+r.count+' 份</td>'
+        +'<td>'+filesHtml+'</td></tr>';
+    }).join('')
+    +'</tbody></table></div>';
+}
+function openStdLedger(){
+  const rows=stdLedger();
+  const totalFiles=rows.reduce(function(s,r){return s+(r.count||0)},0);
+  const ic=document.getElementById('stdLedgerModalIcon');
+  if(ic)ic.innerHTML=stdLedgerIcon(34,'');
+  const ti=document.getElementById('stdLedgerModalTitle');
+  if(ti)ti.textContent='产品标准台账（共 '+rows.length+' 项标准 / '+totalFiles+' 份文件，自动生成）';
+  const bd=document.getElementById('stdLedgerModalBody');
+  if(bd)bd.innerHTML='<div class="admin-note" style="margin-bottom:10px">依据左侧“产品标准文件”中的标准实时自动抓取生成：标准新增 / 删除 / 变更后同步更新；<b>同一标准号的多份文件合并为一行</b>并在“文件清单”中逐份列出（避免重复统计）；<b>相关产品</b>由标准正文内容自动识别抓取，<b>标准发布时间</b>取自标准正文“发布”日期（无正文时按标准编号年份推定）。行内“查看”可在线阅读，“下载”可获取标准原文件。</div>'+stdLedgerTableHtml();
+  const mo=document.getElementById('stdLedgerModal');
+  if(mo)mo.classList.add('open');
+}
+function downloadStdLedger(){
+  const rows=stdLedger();
+  if(!rows.length){showToast('⚠ 暂无标准文件，无法生成台账');return}
+  const d=new Date();
+  const stamp=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+  const head=['序号','标准编号','标准名称','标准发布时间','时间依据','相关产品','标准文件份数','文件清单'];
+  const body=[];
+  rows.forEach(function(r,ri){
+    body.push([ri+1,r.no,r.name,r.pub.text,(r.pub.src||'—'),r.prods.join('、'),r.count+' 份',(r.files||[]).map(function(f){return (f.name||'')+'.'+f.ext}).join(' | ')]);
+  });
+  const lines=[['产品标准台账'],['生成时间',stamp],['标准项数',rows.length+' 项'],['文件总数',rows.reduce(function(s,r){return s+(r.count||0)},0)+' 份'],['数据来源','依据“产品标准文件”中的标准自动生成'],[]]
+    .concat([head]).concat(body);
+  const csv='\ufeff'+lines.map(function(a){return a.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='产品标准台账_'+d.toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  showToast('⬇ 产品标准台账已下载（'+rows.length+' 项标准）');
+}
+function renderStdLedger(){
+  const box=document.getElementById('stdLedgerWrap');
+  if(!box)return;
+  const rows=stdLedger();
+  const files=rows.reduce(function(s,r){return s+(r.count||0)},0);
+  box.innerHTML='<div class="folder-card" onclick="openStdLedger()" title="点击查看产品标准台账">'
+    +stdLedgerIcon(84,'std-ledger-icon')
+    +'<div class="folder-name">产品标准台账</div>'
+    +'<div class="folder-count">共 '+rows.length+' 项标准 / '+files+' 份文件 · 自动生成</div>'
+    +'<div class="folder-desc admin-only-block">依据左侧“产品标准文件”自动生成，点击图标查看台账，也可直接下载</div>'
+    +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'
+    +'<button class="mini-btn primary" onclick="event.stopPropagation();openStdLedger()">👁 查看台账</button>'
+    +'<button class="mini-btn" onclick="event.stopPropagation();downloadStdLedger()">⬇ 下载台账</button>'
+    +'</div></div>';
+}
+function renderFolders(){
+  const el=document.getElementById('folderGrid');
+  if(!el)return;
+  const files=stdFolderFiles();
+  el.innerHTML='<div class="folder-card" onclick="openStdFolder()" style="cursor:pointer">'
+    +stdFolderIcon(84,'folder-icon-img')
+    +'<div class="folder-name">产品标准文件</div>'
+    +'<div class="folder-count">'+files.length+' 份标准文档</div>'
+    +'<div class="folder-desc admin-only-block">聚合“CCC产品分类”模块全部产品标准，点击查看与下载</div></div>';
+  renderStdLedger();
+}
+function openStdFolder(){
+  const files=stdFolderFiles();
+  document.getElementById('folderModalIcon').innerHTML=stdFolderIcon(34,'');
+  document.getElementById('folderModalTitle').textContent='产品标准文件（共 '+files.length+' 份，按上传日期排列）';
+  document.getElementById('folderModalBody').innerHTML=files.length?(
+      '<div class="admin-note" style="margin-bottom:10px">本文件夹聚合“CCC产品分类”模块（塑料安装盒 / 智能坐便器 / 燃气管 / 配电箱 / 电动晾衣架 / 反渗透净饮机 / 管线机 / 广宣品）内的全部标准文件，支持在线查看与下载。</div>'
+      +'<table class="data-table"><thead><tr><th style="width:190px">标准号</th><th>标准名称</th><th style="width:150px">所属产品</th><th style="width:110px">上传日期</th><th style="width:150px">操作</th></tr></thead><tbody>'
+      +files.map(f=>'<tr>'
+        +'<td><strong>'+escHtml(stdNoOf(f))+'</strong></td>'
+        +'<td>'+escHtml(f.name||'')+'</td>'
+        +'<td>'+escHtml(stdFileProduct(f))+'</td>'
+        +'<td>'+escHtml(f.date||'')+'</td>'
+        +'<td><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">👁 查看</button> '
+        +'<button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</button>'
+        +'<button class="mini-btn danger admin-only" onclick="deleteFile(\''+f.id+'\')">🗑 删除</button></td></tr>').join('')
+    ):'<div class="empty-tip">暂无标准文件，可在管理模式下上传</div>';
+  document.getElementById('folderModal').classList.add('open');
+}
+function openFolder(fid){
+  const fd=folderById(fid);if(!fd)return;
+  const files=D.files.filter(f=>f.folder===fid||(f.folderAlias||[]).includes(fd.id)).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('folderModalIcon').innerHTML='<img src="'+ICONS[fd.iconKey]+'" style="width:34px;height:34px;object-fit:cover;border-radius:7px">';
+  document.getElementById('folderModalTitle').textContent=fd.name+'（'+files.length+' 份文件，按上传日期排列）';
+  document.getElementById('folderModalBody').innerHTML=files.map(f=>fileRowHtml(f,false)).join('')||'<div class="empty-tip">文件夹暂无文件，可在管理模式上传</div>';
+  document.getElementById('folderModal').classList.add('open');
+}
+const DEFAULT_FLOW_STEPS=[
+  {no:1,name:'认证申请',desc:'提交申请资料',state:'done',arrow:'done'},
+  {no:2,name:'资料审查',desc:'CQC审核文件',state:'done',arrow:'done'},
+  {no:3,name:'型式试验',desc:'送样检测',state:'active',arrow:''},
+  {no:4,name:'工厂审查',desc:'现场检查',state:'',arrow:''},
+  {no:5,name:'获证发证',desc:'颁发CCC证书',state:'',arrow:''},
+  {no:6,name:'证后监督',desc:'年度监督复查',state:'',arrow:''}
+];
+function flowSteps(){
+  if(!D.flowSteps||!D.flowSteps.length)D.flowSteps=JSON.parse(JSON.stringify(DEFAULT_FLOW_STEPS));
+  return D.flowSteps;
+}
+function renderFlowSteps(){
+  const box=document.getElementById('flowSteps');
+  if(!box)return;
+  const steps=flowSteps();
+  box.innerHTML='<div style="display:flex;align-items:center;width:100%;gap:8px">'
+    +steps.map(function(s,i){
+      const cls=(s.state==='done')?'process-step done':((s.state==='active')?'process-step active':'process-step');
+      const arrow=(i>0)?('<div class="process-arrow'+((steps[i-1].arrow==='done')?' done':'')+'"></div>'):'';
+      return arrow
+        +'<div class="'+cls+'" style="flex:1"><div class="step-circle">'+escHtml(String(s.no||(i+1)))+'</div><div class="step-name">'+escHtml(s.name||'')+'</div><div class="step-desc">'+escHtml(s.desc||'')+'</div></div>';
+    }).join('')
+    +'</div>';
+}
+function renderFlowDocs(){
+  const docs=D.files.filter(f=>f.tags.includes('认证流程')).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('flowDocList').innerHTML=docs.map(f=>fileRowHtml(f,false)).join('')||'<div class="empty-tip">暂无文件</div>';
+  renderFlowSteps();
+}
+
+/* ========== V4 product cards (认证管理) ========== */
+
+const PRODUCT_MODEL_COUNTS_FROM_LISTS={
+  'prod-azh':{count:1316,files:['f-list-0001'],sheets:9},
+  'prod-znb':{count:76,files:['f-list-0002'],sheets:4},
+  'prod-rqg':{count:45,files:['f-list-0003'],sheets:2},
+  'prod-pdx':{count:44,files:['f-list-0004'],sheets:2},
+  'prod-ldy':{count:7,files:['f-ldy-list'],sheets:1},
+  'prod-jsj':{count:20,files:['f-jsj-list'],sheets:1},
+  'prod-gxj':{count:1,files:['f-gxj-list'],sheets:3},
+  'prod-gxp':{count:3,files:['f-gxp-list'],sheets:1}
+};
+function auditedModelCount(p){
+  if(p){const v=parseInt(p.modelCount,10);if(!isNaN(v))return v;}
+  const m=PRODUCT_MODEL_COUNTS_FROM_LISTS[p.id];
+  return m?m.count:0;
+}
+
+function productImgOf(p){
+  return p.img||ICONS[p.iconKey]||'';
+}
+function productBgStyle(p){
+  if(!p.bg)return '';
+  if(typeof p.bg==='string')return 'background:'+p.bg+';';
+  return 'background:linear-gradient(135deg,'+p.bg.from+' 0%,'+p.bg.mid+' 60%,'+p.bg.to+' 100%);';
+}
+function renderProductCards(){
+  const prods=D.products||[];
+  document.getElementById('productGrid').innerHTML=prods.map(p=>
+    '<div class="product-card '+p.iconKey+' pc-size-'+(p.size||'m')+'" onclick="openProduct(\''+p.id+'\')">'
+    +'<button class="pc-admin-btn" onclick="event.stopPropagation();openProductAdmin(\''+p.id+'\')">✏️ 维护</button>'
+    +'<div class="pc-img-wrap" style="'+productBgStyle(p)+'"><img class="pc-img" src="'+productImgOf(p)+'" alt="'+escHtml(p.name)+'"></div>'
+    +'<div class="pc-body">'
+    +'<div class="pc-name">'+escHtml(p.name)+'</div>'
+    +'<div style="font-size:11px;color:var(--text3);min-height:30px">'+escHtml(p.desc)+'</div>'
+    +'<div class="pc-stats">'
+    +'<span class="pc-stat models">📋 '+auditedModelCount(p)+' 型号</span>'
+    +'<span class="pc-stat certs">📜 '+p.certCount+' 证书</span>'
+    +'<span class="pc-stat stds">📑 '+p.stdCount+' 标准</span>'
+    +'</div></div></div>'
+  ).join('');
+  // 顶部概览
+  const totalModels=prods.reduce((s,p)=>s+auditedModelCount(p),0);
+  const totalCerts=prods.reduce((s,p)=>s+p.certCount,0);
+  const totalStds=prods.reduce((s,p)=>s+p.stdCount,0);
+  document.getElementById('productOverview').innerHTML=
+    '<div style="text-align:center;padding:8px;background:#fff;border-radius:8px"><div style="font-size:24px;font-weight:700;color:var(--primary)">'+prods.length+'</div><div style="font-size:11px;color:var(--text2)">产品分类</div></div>'
+    +'<div style="text-align:center;padding:8px;background:#fff;border-radius:8px"><div style="font-size:24px;font-weight:700;color:var(--success)">'+totalCerts+'</div><div style="font-size:11px;color:var(--text2)">CCC证书总数</div></div>'
+    +'<div style="text-align:center;padding:8px;background:#fff;border-radius:8px"><div style="font-size:24px;font-weight:700;color:var(--warning)">'+totalModels+'</div><div style="font-size:11px;color:var(--text2)">获证型号总数</div></div>'
+    +'<div style="text-align:center;padding:8px;background:#fff;border-radius:8px"><div style="font-size:24px;font-weight:700;color:var(--ai)">'+totalStds+'</div><div style="font-size:11px;color:var(--text2)">产品标准</div></div>';
+  renderCertLedgerTotalLink();
+  renderNewProgress();
+}
+function openProduct(pid){
+  const p=(D.products||[]).find(x=>x.id===pid);
+  if(!p)return;
+  const files=D.files.filter(f=>f.tags.includes('CCC产品详情')&&f.tags.includes(p.name));
+  // 分组：获证产品清单、CCC证书（含型式报告）、标准
+  const listFile=files.find(f=>f.tags.includes('获证产品清单'));
+  const stdFiles=files.filter(f=>f.tags.includes('标准'));
+  // 证书按 sub 字段（路径）分组
+  const certFiles=files.filter(f=>!f.tags.includes('标准')&&!f.tags.includes('获证产品清单'));
+  const grouped={};
+  certFiles.forEach(f=>{
+    const key=f.sub||'其他证书';
+    if(!grouped[key])grouped[key]=[];
+    grouped[key].push(f);
+  });
+  let html='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">'
+    +'<img src="'+(ICONS[p.iconKey]||'')+'" style="width:80px;height:80px;object-fit:contain;border-radius:14px;background:linear-gradient(135deg,#F0F9FF,#E0F2FE);padding:8px">'
+    +'<div style="flex:1"><div style="font-size:20px;font-weight:700">'+escHtml(p.name)+'</div>'
+    +'<div style="font-size:12px;color:var(--text2);margin-top:4px">'+escHtml(p.desc)+'</div>'
+    +'<div style="font-size:11px;color:var(--text3);margin-top:6px">📋 '+p.modelCount+' 型号 · 📜 '+p.certCount+' 证书 · 📑 '+p.stdCount+' 标准</div></div></div>';
+  // 1. 获证产品清单
+  html+='<div class="tree-section"><h4>📋 获证产品清单（汇总 <span style="color:#0EA5E9">'+p.modelCount+'</span> 款型号）</h4>';
+  if(listFile){
+    html+='<div class="tree-file"><span class="badge badge-blue" style="flex-shrink:0">EXCEL</span><div class="tf-name">'+escHtml(listFile.name)+'.'+listFile.ext+'</div>'
+      +'<div class="tf-meta" style="font-size:11px;color:var(--text3)">'+escHtml(listFile.date)+' · '+fmtSize(listFile.size)+'</div>'
+      +'<div class="tf-actions"><button class="mini-btn primary" onclick="viewFile(\''+listFile.id+'\')">👁 查看</button><button class="mini-btn" onclick="downloadFile(\''+listFile.id+'\')">⬇ 下载</button>'
+      +'<button class="mini-btn danger admin-only" onclick="deleteFile(\''+listFile.id+'\')">🗑 删除</button></div></div>';
+  }else{
+    html+='<div class="empty-tip">尚未上传获证产品清单</div>';
+  }
+  html+='</div>';
+  // 2. CCC证书（按基地/供应商分组）
+  html+='<div class="tree-section"><h4>📜 CCC证书（含型式报告，共 <span style="color:#10B981">'+p.certCount+'</span> 份）</h4>';
+  const groups=Object.keys(grouped);
+  if(groups.length){
+    html+=groups.map((g,gi)=>'<div class="tree-group '+(gi===0?'open':'')+'"><div class="tree-group-head" onclick="this.parentElement.classList.toggle(\'open\')">'
+      +'<span>📁 '+escHtml(g)+'</span><span class="badge badge-blue">'+grouped[g].length+' 份</span></div>'
+      +'<div class="tree-group-body">'
+      +grouped[g].map(f=>{
+        const big=f.tooLarge||!f.data;
+        return '<div class="tree-file"'+(big?' style="opacity:.65"':'')+'><span class="badge '+(f.tags.includes('型式报告')?'badge-yellow':'badge-green')+'" style="flex-shrink:0">'+(f.tags.includes('型式报告')?'型式':'证书')+'</span>'
+        +'<div class="tf-name" title="'+escHtml(f.name)+'">'+escHtml(f.name.length>40?f.name.slice(0,40)+'…':f.name)+(big?' <span style="font-size:10px;color:var(--warning)">📦大文件</span>':'')+'</div>'
+        +'<div class="tf-meta" style="font-size:11px;color:var(--text3)">'+escHtml(f.date)+' · '+fmtSize(f.size)+'</div>'
+        +'<div class="tf-actions"><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">👁 '+(big?'详情':'查看')+'</button><button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</button>'
+        +'<button class="mini-btn danger admin-only" onclick="deleteFile(\''+f.id+'\')">🗑 删除</button></div></div>';
+      }).join('')+'</div></div>').join('');
+  }else{
+    html+='<div class="empty-tip">尚未上传CCC证书</div>';
+  }
+  html+='</div>';
+  // 3. 产品标准
+  html+='<div class="tree-section"><h4>📑 产品标准（共 <span style="color:#F59E0B">'+p.stdCount+'</span> 份）</h4>';
+  if(stdFiles.length){
+    html+=stdFiles.map(f=>
+      '<div class="tree-file"><span class="badge badge-purple" style="flex-shrink:0">标准</span>'
+      +'<div class="tf-name"><strong>'+escHtml(f.no||'—')+'</strong> '+escHtml(f.name)+'</div>'
+      +'<div class="tf-meta" style="font-size:11px;color:var(--text3)">'+escHtml(f.date)+' · '+fmtSize(f.size)+'</div>'
+      +'<div class="tf-actions"><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">👁 查看</button><button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</button>'
+      +'<button class="mini-btn danger admin-only" onclick="deleteFile(\''+f.id+'\')">🗑 删除</button></div></div>'
+    ).join('');
+  }else{
+    html+='<div class="empty-tip">尚未上传产品标准</div>';
+  }
+  html+='</div>';
+  // 显示模态框
+  document.getElementById('folderModalIcon').innerHTML='<img src="'+(ICONS[p.iconKey]||'')+'" style="width:34px;height:34px;object-fit:contain;border-radius:7px">';
+  document.getElementById('folderModalTitle').textContent=p.name+' · CCC产品详情';
+  document.getElementById('folderModalBody').innerHTML=html;
+  document.getElementById('folderModal').classList.add('open');
+}
+function openProductAdmin(pid){
+  showToast('产品维护：在管理员面板的"产品详情"标签中可上传/删除证书、标准、清单文件');
+  openAdmin('products');
+}
+/* ========== 证书到期自动检索（每月 5 日、20 日，低于 90 天预警） ========== */
+function certCheckFmt(d){
+  return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+}
+function certCheckFmtDate(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function certCheckLatestDue(now){
+  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  if(d>=20)return new Date(y,m,20);
+  if(d>=5)return new Date(y,m,5);
+  return new Date(y,m-1,20);
+}
+function certCheckNext(now){
+  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  if(d<5)return new Date(y,m,5);
+  if(d<20)return new Date(y,m,20);
+  return new Date(y,m+1,5);
+}
+function ledgerDateVal(v){
+  const s=String(v==null?'':v).trim();
+  if(!s)return null;
+  if(/^\d{5}$/.test(s)){ const t=new Date(Date.UTC(1899,11,30)+parseInt(s,10)*86400000); return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()); }
+  const m=/^(\d{4})[-\/\.年](\d{1,2})[-\/\.月](\d{1,2})/.exec(s);
+  if(m)return new Date(parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10));
+  return null;
+}
+function ledgerDateShow(d){ return d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate()); }
+function certTotalScanRows(rows){
+  if(!rows||!rows.length)return null;
+  let hi=-1,ci=-1,ni=-1,pi=-1,fi=-1,ii=-1;
+  for(let r=0;r<Math.min(rows.length,8);r++){
+    const row=rows[r]||[];let found=false;
+    row.forEach(function(c,idx){
+      const t=String(c==null?'':c).replace(/\s+/g,'');
+      if(t.indexOf('有效期')>=0){ci=idx;found=true;return}
+      if(t.indexOf('证书编号')>=0)ni=idx;
+      if(t.indexOf('产品名称')>=0)pi=idx;
+      if(t.indexOf('生产企业')>=0||t.indexOf('生产厂')>=0)fi=idx;
+      if(t.indexOf('发证日期')>=0)ii=idx;
+    });
+    if(found){hi=r;break}
+  }
+  if(ci<0)return null;
+  const now=new Date();
+  const out={total:0,expiring:[],expired:[],headerRow:hi,rows:rows.length};
+  for(let r=hi+1;r<rows.length;r++){
+    const row=rows[r]||[];
+    const d=ledgerDateVal(row[ci]);
+    if(!d)continue;
+    out.total++;
+    const days=Math.ceil((d.getTime()+86399000-now.getTime())/86400000);
+    if(days>90)continue;
+    const item={category:(pi>=0?String(row[pi]==null?'':row[pi]):'')||'—',
+      no:(ni>=0?String(row[ni]==null?'':row[ni]):'')||'—',
+      expiry:ledgerDateShow(d),
+      issue:(ii>=0?String(row[ii]==null?'':row[ii]):'')||'—',
+      producer:(fi>=0?String(row[fi]==null?'':row[fi]):'')||'—',
+      agency:'',daysLeft:days};
+    if(days<0)out.expired.push(item);else out.expiring.push(item);
+  }
+  out.expiring.sort(function(a,b){return a.daysLeft-b.daysLeft});
+  out.expired.sort(function(a,b){return a.daysLeft-b.daysLeft});
+  return out;
+}
+function certTotalScanEmbedded(){
+  const led=(typeof CERT_LEDGER2!=='undefined'&&CERT_LEDGER2)?CERT_LEDGER2:{};
+  const items=(led.items||[]);
+  const now=new Date();
+  const out={total:0,expiring:[],expired:[]};
+  items.forEach(function(it){
+    const d=ledgerDateVal(it.expiry);
+    if(!d)return;
+    out.total++;
+    const days=Math.ceil((d.getTime()+86399000-now.getTime())/86400000);
+    if(days>90)return;
+    const item={category:it.product||'—',no:it.no||'—',expiry:ledgerDateShow(d),issue:it.issueDate||'—',
+      producer:it.factory||it.producer||'—',agency:it.agency||'',daysLeft:days};
+    if(days<0)out.expired.push(item);else out.expiring.push(item);
+  });
+  out.expiring.sort(function(a,b){return a.daysLeft-b.daysLeft});
+  out.expired.sort(function(a,b){return a.daysLeft-b.daysLeft});
+  return out;
+}
+function certCheckRun(force){
+  const now=new Date();
+  const due=certCheckLatestDue(now);
+  const rows=(D.certTotalRows&&D.certTotalRows.length)?D.certTotalRows:null;
+  let result=rows?certTotalScanRows(rows):null;
+  let src='《日丰CCC证书总台账》（在线台账）';
+  if(!result){result=certTotalScanEmbedded();src='内嵌《日丰CCC证书总台账》';}
+  const prev=D.certCheck||{};
+  const dueIso=certCheckFmtDate(due);
+  const needLast=force||!prev.lastCheck||(String(prev.lastCheck).slice(0,10)<dueIso);
+  const lastCheck=needLast?certCheckFmt(now):prev.lastCheck;
+  const alertCount=result.expiring.length+result.expired.length;
+  const changed=(prev.lastCheck!==lastCheck)||(prev.total!==result.total)||(prev.alertCount!==alertCount);
+  D.certCheck={lastCheck:lastCheck,nextCheck:certCheckFmtDate(certCheckNext(now)),dueDate:dueIso,
+    total:result.total,expiringCount:result.expiring.length,expiredCount:result.expired.length,
+    alertCount:alertCount,source:src};
+  if(changed){try{saveDelta()}catch(e){}}
+  return result;
+}
+function renderCertCheckLine(){
+  const el=document.getElementById('cncaUpdateTime');
+  if(!el)return;
+  const c=D.certCheck||{};
+  const n=(c.alertCount)||0;
+  el.textContent='自动检索：每月 5 日、20 日'
+    +(c.lastCheck?(' · 上次检索 '+c.lastCheck):' · 首次打开即自动检索')
+    +' · 下次检索 '+(c.nextCheck||certCheckFmtDate(certCheckNext(new Date())))
+    +' · 依据'+(c.source||'《日丰CCC证书总台账》')+'共 '+(c.total||0)+' 本证书'
+    +(n?('，其中 '+n+' 本 90 天内到期/已过期'):'，90 天内无证书到期');
+}
+function certCheckEnsureRows(){
+  if(D.certTotalRows&&D.certTotalRows.length)return;
+  if(typeof loadCertTotalRows!=='function')return;
+  if(D._certRowsLoading)return;
+  D._certRowsLoading=true;
+  try{
+    loadCertTotalRows().then(function(rows){
+      D._certRowsLoading=false;
+      if(rows&&rows.length){
+        const c=D.certCheck;
+        D.certCheck=null;
+        saveDelta();
+        renderAlerts();
+      }
+    }).catch(function(){D._certRowsLoading=false});
+  }catch(e){D._certRowsLoading=false}
+}
+function loadCertTotalRows(){
+  if(D.certTotalRows&&D.certTotalRows.length)return Promise.resolve(D.certTotalRows);
+  const f=(typeof certLedgerTotalFile==='function')?certLedgerTotalFile():null;
+  if(!f||!f.data)return Promise.resolve(null);
+  const blob=dataUrlToBlob(f.data);
+  const ext=String(f.ext||'').toLowerCase();
+  if(ext==='csv')return blob.text().then(function(t){const r=csvToRows(t);D.certTotalRows=r;return r});
+  const ff=new File([blob],(f.name||'sheet')+'.'+ext,{type:blob.type||'application/octet-stream'});
+  return xlsxSheetToRows(ff).then(function(r){D.certTotalRows=r.rows;return r.rows});
+}function certLedgerTotalFile(){
+  return (D.files||[]).filter(function(x){return x.id==='f-cert-ledger-total'})[0]||null;
+}
+function renderCertLedgerTotalLink(){
+  const el=document.getElementById('certLedgerTotalName');
+  const btn=document.getElementById('certLedgerTotalUploadBtn');
+  const f=certLedgerTotalFile();
+  if(el)el.textContent=f?((f.name||'日丰CCC证书总台账')+'.'+(f.ext||'')):'日丰CCC证书总台账（未上传）';
+  if(btn){
+    btn.textContent=f?'🔄 更新总台账':'⬆ 上传总台账';
+    btn.title=f?('当前：《'+(f.name||'')+'.'+(f.ext||'')+'》，上传日期 '+f.date+'，上传人 '+f.uploader):'上传《日丰CCC证书总台账》（管理员）';
+  }
+}
+function uploadCertLedgerTotal(){
+  if(!isAdmin()){showToast('请先进入管理模式再上传');return}
+  const inp=document.createElement('input');inp.type='file';
+  inp.onchange=function(){
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=function(){
+      const ext=(f.name.split('.').pop()||'').toLowerCase();
+      const base=f.name.replace(/\.[^.]+$/,'');
+      if(!D.deletedIds)D.deletedIds=[];
+      if(D.deletedIds.indexOf('f-cert-ledger-total')<0)D.deletedIds.push('f-cert-ledger-total');
+      if(!D.extraFiles)D.extraFiles=[];
+      D.extraFiles=D.extraFiles.filter(function(x){return x.id!=='f-cert-ledger-total'});
+      D.extraFiles.push({id:'f-cert-ledger-total',name:base,no:'—',ext:ext,folder:'',folderAlias:[],
+        tags:['CCC证书总台账','认证专栏'],date:new Date().toISOString().slice(0,10),uploader:'质管中心',
+        pinned:false,size:Math.round(f.size/1024),data:rd.result});
+      D.certTotalRows=null;
+      logUpdate({name:f.name,label:'日丰CCC证书总台账（CCC产品分类右上角更新）',uploader:'质管中心',size:fmtSize(Math.round(f.size/1024))});
+      saveDelta();D=loadD();renderAll();
+      if(document.getElementById('viewerModal').classList.contains('open'))viewFile('f-cert-ledger-total');
+      showToast('✅ 日丰CCC证书总台账已更新：'+f.name);
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+function deleteCertLedgerTotal(){
+  if(!isAdmin()){showToast('请先进入管理模式再删除');return}
+  if(!certLedgerTotalFile()){showToast('当前没有可删除的总台账文件');return}
+  if(!confirm('确认删除《日丰CCC证书总台账》？删除后可由管理员重新上传。'))return;
+  if(!D.deletedIds)D.deletedIds=[];
+  if(D.deletedIds.indexOf('f-cert-ledger-total')<0)D.deletedIds.push('f-cert-ledger-total');
+  if(D.extraFiles)D.extraFiles=D.extraFiles.filter(function(x){return x.id!=='f-cert-ledger-total'});
+  saveDelta();D=loadD();renderAll();
+  if(document.getElementById('viewerModal').classList.contains('open'))closeViewer();
+  showToast('🗑️ 日丰CCC证书总台账已删除');
+}
+function openCertLedgerTotal(){
+  const f=certLedgerTotalFile();
+  if(f){
+    viewFile(f.id);
+  }else{
+    showToast('未找到日丰CCC证书总台账文件，请点击“⬆ 上传总台账”上传（需先进入管理模式）');
+  }
+}
+function isAdmin(){return !READ_ONLY_DEMO&&document.body.classList.contains('admin')}
+function npStatus(r){
+  if(r.status)return r.status;
+  return (parseInt(r.pct,10)>=100)?'已完成':'进行中';
+}
+function npAttach(i,id){
+  const r=(D.newProgress||[])[i];
+  return r?((r.attachments||[]).filter(function(a){return a.id===id})[0]):null;
+}
+function uploadNewProgressAttachment(i){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  const row=(D.newProgress||[])[i];if(!row)return;
+  const inp=document.createElement('input');inp.type='file';
+  inp.onchange=function(){
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=function(){
+      if(!row.attachments)row.attachments=[];
+      row.attachments.push({id:'att'+Date.now()+Math.floor(Math.random()*1000),name:f.name,ext:(f.name.split('.').pop()||'').toLowerCase(),size:Math.round(f.size/1024),date:new Date().toISOString().slice(0,10),uploader:'质管中心',data:rd.result});
+      logUpdate({name:f.name,label:'新申请产品认证进度 · 证书附件（'+row.product+'）',uploader:'质管中心',size:fmtSize(Math.round(f.size/1024))});
+      saveDelta();renderNewProgress();
+      showToast('✅ 证书附件已上传：'+f.name);
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+function deleteNewProgressAttachment(i){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  const row=(D.newProgress||[])[i];if(!row||!(row.attachments||[]).length)return;
+  if(!confirm('确认删除该条认证进度的全部证书附件？'))return;
+  row.attachments=[];
+  saveDelta();renderNewProgress();showToast('🗑️ 证书附件已删除');
+}
+function viewNewProgressAttachment(i,id){
+  const a=npAttach(i,id);if(!a)return;
+  if(!a.data){showToast('📦 该附件未内嵌，请联系质管中心获取原文件');return}
+  try{
+    const url=URL.createObjectURL(dataUrlToBlob(a.data));
+    window.open(url,'_blank');
+    setTimeout(function(){URL.revokeObjectURL(url)},60000);
+  }catch(e){showToast('打开失败，请点击下载后查看')}
+}
+function downloadNewProgressAttachment(i,id){
+  const a=npAttach(i,id);if(!a)return;
+  if(!a.data){showToast('📦 该附件未内嵌，请联系质管中心获取原文件');return}
+  const link=document.createElement('a');
+  link.href=a.data;link.download=a.name;
+  document.body.appendChild(link);link.click();link.remove();
+  showToast('⬇ 开始下载：'+a.name);
+}
+function renderNewProgress(){
+  const rows=D.newProgress||[];
+  document.getElementById('newProgressBody').innerHTML=rows.length?rows.map((r,i)=>{
+    const st=npStatus(r);
+    const stageColor=stageColorOf(r.stage).badge;
+    const atts=(r.attachments||[]);
+    return '<tr><td><strong>'+escHtml(r.code)+'</strong></td><td>'+escHtml(r.product)+'</td>'
+      +'<td>'+escHtml(r.dept)+'</td><td>'+escHtml(r.applyDate)+'</td>'
+      +'<td><span class="badge '+stageColor+'">'+escHtml(r.stage)+' '+r.pct+'%</span></td>'
+      +'<td>'+escHtml(r.eta)+'</td>'
+      +'<td>'+(st==='已完成'?'<span class="badge badge-green">已完成</span>':'<span class="badge badge-blue">'+escHtml(st)+'</span>')+'</td>'
+      +'<td>'+(atts.length?atts.map(function(a){return '<div style="white-space:nowrap"><a class="link" onclick="viewNewProgressAttachment('+i+',\''+a.id+'\')">📎 '+escHtml(a.name)+'</a> <a class="link" onclick="downloadNewProgressAttachment('+i+',\''+a.id+'\')">⬇</a></div>'}).join(''):'<span style="color:var(--text3)">—</span>')
+      +'<div class="admin-only" style="margin-top:4px;display:none"><button class="mini-btn" onclick="uploadNewProgressAttachment('+i+')">⬆ 上传附件</button>'
+      +(atts.length?'<button class="mini-btn danger" onclick="deleteNewProgressAttachment('+i+')">🗑 删除附件</button>':'')+'</div></td></tr>';
+  }).join(''):'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">暂无新申请产品认证记录，请在管理员面板中添加</td></tr>';
+  renderKPI();
+}
+
+/* ========== search engine ========== */
+function recordSearchHits(files){
+  files.forEach(f=>{D.searchCounts[f.id]=(D.searchCounts[f.id]||0)+1});
+  saveDelta();renderHotSearch();
+}
+function topHotFiles(){
+  return Object.entries(D.searchCounts).sort((a,b)=>b[1]-a[1]).slice(0,6)
+    .map(([id])=>fileById(id)).filter(Boolean);
+}
+function renderHotSearch(){
+  const seedFiles=D.hotSearchSeed||[];
+  let tags;
+  const hot=topHotFiles();
+  if(hot.length>=6){
+    tags=hot.map(f=>'<span class="search-tag" onclick="quickSearchStd(\''+f.id+'\')" title="'+escHtml(f.name)+'">'+escHtml(shortName(f))+'</span>');
+  }else{
+    tags=seedFiles.map(kw=>'<span class="search-tag" onclick="document.getElementById(\'stdSearchInput\').value=\''+kw+'\';searchStandards()">'+escHtml(kw)+'</span>');
+  }
+  document.getElementById('hotSearchTags').innerHTML=tags.join(' ');
+}
+function shortName(f){
+  const n=f.name.length>18?f.name.slice(0,18)+'…':f.name;
+  return f.no!=='—'&&f.no?f.no:n;
+}
+function stdScopeFiles(){
+  const folderIds=D.folders.map(f=>f.id);
+  return D.files.filter(f=>f.tags.includes('标准专栏')||folderIds.includes(f.folder)||(f.folderAlias||[]).some(x=>folderIds.includes(x)));
+}
+function searchStandards(){
+  const type=document.getElementById('stdSearchType').value;
+  const kw=document.getElementById('stdSearchInput').value.trim();
+  if(!kw){showToast('请输入搜索关键词');return}
+  const lkw=kw.toLowerCase();
+  const base=stdScopeFiles().filter(f=>{
+    const folderHit=folderName(f.folder).toLowerCase().includes(lkw)||(f.folderAlias||[]).some(x=>folderName(x).toLowerCase().includes(lkw));
+    if(type==='name')return f.name.toLowerCase().includes(lkw);
+    if(type==='number')return (f.no||'').toLowerCase().includes(lkw);
+    if(type==='keyword')return false;
+    return f.name.toLowerCase().includes(lkw)||(f.no||'').toLowerCase().includes(lkw)||folderHit||f.tags.some(t=>t.toLowerCase().includes(lkw));
+  });
+  let results=base.slice();
+  // AI全文检索：在每份标准文件内容中查找关键字
+  let contentHits=[];
+  if(type==='keyword'||type==='all'){
+    stdScopeFiles().forEach(f=>{
+      if(results.includes(f))return;
+      const pages=D.docText[f.id];
+      if(!pages)return;
+      for(let i=0;i<pages.length;i++){
+        const idx=pages[i].indexOf(kw);
+        if(idx>=0){contentHits.push({f:f,page:i+1,snippet:pages[i]});break}
+      }
+    });
+    contentHits.forEach(h=>results.push(h.f));
+  }
+  results=results.slice(0,30);
+  recordSearchHits(results);
+  renderStdResults(results,contentHits,kw);
+}
+function renderStdResults(results,contentHits,kw){
+  const box=document.getElementById('stdSearchResults');
+  const body=document.getElementById('stdResultBody');
+  document.getElementById('stdResultCount').textContent='找到 '+results.length+' 条结果';
+  const _stdIds={};(stdFolderFiles()||[]).forEach(x=>{_stdIds[x.id]=1});
+  body.innerHTML=results.length?results.map(f=>{
+    const hit=contentHits.find(h=>h.f===f);
+    const snippet=hit?'<div class="snippet"><span class="ai-chip">🤖 AI检索·第'+hit.page+'页</span> '+highlight(hit.snippet,kw)+'</div>':'';
+    return '<tr><td><strong>'+escHtml(f.no)+'</strong></td><td>'+escHtml(f.name)+snippet+'</td>'
+      +'<td><span class="badge badge-blue">'+escHtml(_stdIds[f.id]?'产品标准文件':folderName(f.folder))+'</span></td>'
+      +'<td>'+typeLabel(f)+'</td><td>'+f.date+'</td>'
+      +'<td><a class="link" onclick="viewFile(\''+f.id+'\')">👁 查阅</a> | <a class="link" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</a></td></tr>';
+  }).join(''):'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text3)">未找到相关标准文件</td></tr>';
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function quickSearchStd(fileId){
+  const f=fileById(fileId);
+  if(!f)return;
+  document.getElementById('stdSearchType').value='all';
+  document.getElementById('stdSearchInput').value=f.no!=='—'&&f.no?f.no:f.name.slice(0,12);
+  searchStandards();
+}
+
+/* ========== global search (header) ========== */
+function globalSearch(){
+  const kw=document.getElementById('globalSearch').value.trim();
+  if(!kw){showToast('请输入搜索关键词');return}
+  const lkw=kw.toLowerCase();
+  const nameHits=D.files.filter(f=>f.name.toLowerCase().includes(lkw)||(f.no||'').toLowerCase().includes(lkw)||f.tags.some(t=>t.toLowerCase().includes(lkw))||folderName(f.folder).toLowerCase().includes(lkw));
+  const contentHits=[];
+  D.files.forEach(f=>{
+    if(nameHits.includes(f))return;
+    const pages=D.docText[f.id];
+    if(!pages)return;
+    for(let i=0;i<pages.length;i++){
+      if(pages[i].includes(kw)){contentHits.push({f:f,page:i+1,snippet:pages[i]});break}
+    }
+  });
+  const all=nameHits.concat(contentHits.map(h=>h.f));
+  recordSearchHits(all);
+  document.getElementById('searchResultCount').textContent='关键词“'+kw+'” · 找到 '+all.length+' 个文件';
+  document.getElementById('searchModalBody').innerHTML=all.length?all.map(f=>{
+    const hit=contentHits.find(h=>h.f===f);
+    const snippet=hit?'<div class="snippet"><span class="ai-chip">🤖 AI全文检索·第'+hit.page+'页</span> '+highlight(hit.snippet,kw)+'</div>':'';
+    return '<div class="file-item">'+fileIconHtml(f)
+      +'<div class="fi-main"><div class="fi-name">'+escHtml(f.name)+(f.pinned?'<span class="pin">📌置顶</span>':'')+'</div>'
+      +'<div class="fi-meta"><span>'+typeLabel(f)+'</span><span>'+fmtSize(f.size)+'</span><span>上传 '+f.date+'</span><span>📂 '+escHtml(f.tags.join(' / '))+'</span></div>'+snippet+'</div>'
+      +'<div class="fi-actions"><button class="mini-btn primary" onclick="closeModal(\'searchModal\');viewFile(\''+f.id+'\')">👁 查看</button>'
+      +'<button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">⬇ 下载</button></div></div>';
+  }).join(''):'<div class="empty-tip">未找到相关文件<br><span style="font-size:11px">提示：平台内所有上传的PDF、Word、Excel文件均可搜索、查看和下载</span></div>';
+  document.getElementById('searchModal').classList.add('open');
+}
+
+/* ========== CCC catalog search（V4：支持多份目录版本） ========== */
+const BASE_CATALOG_ID='cat-base';
+function catalogBaseVersion(){
+  const f=(D.files||[]).filter(function(x){return x.id==='f-006'})[0]||{};
+  return {id:BASE_CATALOG_ID,name:f.name||'强制性产品认证目录描述与界定表',fileId:'f-006',
+    date:f.date||'2026-09-01',uploader:f.uploader||'质管中心',builtin:true,
+    entries:(D.catalog||[]).map(function(p){return {c:p.c,p:p.p,t:p.t}}),
+    cats:(D.catalogCats||[]).map(function(c){return {name:c.name,count:c.count}})};
+}
+function catalogVersions(){
+  const list=(D.catalogVersions||[]).slice();
+  if(!list.some(function(v){return v.id===BASE_CATALOG_ID}))list.unshift(catalogBaseVersion());
+  return list;
+}
+function catalogCurrentVersion(){
+  const list=catalogVersions();
+  const id=D.catalogCurrentId;
+  if(id){const hit=list.filter(function(v){return v.id===id})[0];if(hit)return hit;}
+  return list[list.length-1];
+}
+function openCurrentCatalog(){
+  const v=catalogCurrentVersion();
+  if(v&&v.fileId&&fileById(v.fileId))viewFile(v.fileId);
+  else showToast('暂无CCC目录文件，请由管理员上传');
+}
+function downloadCurrentCatalog(){
+  const v=catalogCurrentVersion();
+  if(v&&v.fileId&&fileById(v.fileId))downloadFile(v.fileId);
+  else showToast('暂无CCC目录文件，请由管理员上传');
+}
+function catalogSearchAll(kw){
+  const out=[];
+  catalogVersions().forEach(function(v){
+    (v.entries||[]).forEach(function(p,ei){
+      const t=String(p.t||'');
+      if(t.indexOf(kw)>=0&&out.length<80)out.push({v:v,p:p,no:ei+1});
+    });
+  });
+  return out;
+}
+function catalogHitHtml(h,kw){
+  const v=h.v,p=h.p;
+  const catName=(v.cats&&typeof p.c==='number'&&v.cats[p.c])?v.cats[p.c].name:'';
+  return '<div class="cat-result"><div class="cr-head">'
+    +'<span class="badge badge-purple">📘 '+escHtml(v.name)+'</span>'
+    +(p.p?'<span class="badge badge-blue">第 '+escHtml(String(p.p))+' 页</span>':'')
+    +(catName?'<span class="badge badge-blue">'+escHtml(catName)+'</span>':'')
+    +'<span style="font-size:11px;color:var(--text3)">该目录第 '+h.no+' 条</span>'
+    +'</div><div class="snippet" style="font-size:12px">'+highlight(String(p.t||''),kw)+'</div></div>';
+}
+function searchCatalog(){
+  const kw=document.getElementById('catalogSearch').value.trim();
+  if(!kw){showToast('请输入产品名称或标准号');return}
+  const box=document.getElementById('catalogResults');
+  const hits=catalogSearchAll(kw);
+  const vs=catalogVersions();
+  if(!hits.length){
+    box.innerHTML='<div class="empty-tip">未在《CCC目录》中检索到“'+escHtml(kw)+'”<br><span style="font-size:11px">可尝试更简短的关键词，如：安装盒、软管、开关、电缆</span></div>';
+    return;
+  }
+  vs.forEach(function(v){const f=v.fileId?fileById(v.fileId):null;if(f)recordSearchHits([f])});
+  box.innerHTML='<div style="font-size:12px;color:var(--text2);margin-bottom:8px">🤖 共检索到 '+hits.length+' 处匹配（已检索 '+vs.length+' 份目录，结果已标注来源目录与条目）：</div>'
+    +hits.map(function(h){return catalogHitHtml(h,kw)}).join('');
+}
+function searchStdCode(){
+  const kw=document.getElementById('stdCodeSearch').value.trim();
+  if(!kw){showToast('请输入标准号，如 15934');return}
+  const box=document.getElementById('catalogResults');
+  const hits=catalogSearchAll(kw);
+  const vs=catalogVersions();
+  if(!hits.length){
+    box.innerHTML='<div class="empty-tip">未在《CCC目录》"说明"栏中检索到适用标准“'+escHtml(kw)+'”<br><span style="font-size:11px">提示：标准号可为完整或部分，如 GB/T 15934、15934、GB4706 等</span></div>';
+    return;
+  }
+  vs.forEach(function(v){const f=v.fileId?fileById(v.fileId):null;if(f)recordSearchHits([f])});
+  box.innerHTML='<div style="font-size:12px;color:var(--text2);margin-bottom:8px">🎯 标准号“'+escHtml(kw)+'”在 '+vs.length+' 份《CCC目录》中共匹配到 '+hits.length+' 处（结果已标注来源目录与条目）：</div>'
+    +hits.map(function(h){return catalogHitHtml(h,kw)}).join('');
+}
+function renderCatalogBrowse(){
+  const v=catalogCurrentVersion();
+  const nameEl=document.getElementById('catalogCurrentName');
+  if(nameEl)nameEl.textContent=(v&&v.name)||'—';
+  const cats=(v&&v.cats)||[];
+  const entries=(v&&v.entries)||[];
+  document.getElementById('catBrowseCount').textContent=cats.length;
+  document.getElementById('catalogBrowse').innerHTML=cats.length?cats.map((c,i)=>{
+    const pages=entries.filter(function(p){return p.c===i});
+    return '<div class="cat-browse-item"><div class="cat-browse-head" onclick="this.parentElement.classList.toggle(\'open\')">'
+      +'<span>📁 '+(i+1)+'. '+escHtml(c.name)+'</span><span class="cb-count">'+(c.count||0)+' 种 · '+pages.length+' 页 ▾</span></div>'
+      +'<div class="cat-browse-body">'+pages.map(function(p){return '<span class="search-tag" style="margin:2px" onclick="jumpCatalogPage('+p.p+')">第'+p.p+'页</span>'}).join(' ')+'</div></div>';
+  }).join(''):'<div class="empty-tip">当前目录暂无分类数据</div>';
+}
+function jumpCatalogPage(p){
+  const v=catalogCurrentVersion();
+  showToast('正在打开【'+((v&&v.name)||'CCC目录')+'】第 '+p+' 页，可在PDF阅读器中翻页查看');
+  openCurrentCatalog();
+}
+function parseCatalogText(text){
+  const out=[];
+  String(text||'').split(/\r?\n/).forEach(function(line){
+    const s=line.trim();if(!s)return;
+    const m=/^第?\s*(\d+)\s*(页|条)?\s*[:：、.]?\s*(.+)$/.exec(s);
+    if(m&&m[3])out.push({c:-1,p:(m[2]==='页'?parseInt(m[1],10):''),t:m[3]});
+    else out.push({c:-1,p:'',t:s});
+  });
+  return out;
+}
+
+/* ========== admin panel ========== */
+let currentAdminTab='kpi';
+function toggleAdmin(){
+  if(READ_ONLY_DEMO){showToast('当前为只读演示版，管理功能将在正式权限系统上线后开放');return}
+  const isAdmin=document.body.classList.toggle('admin');
+  showToast(isAdmin?'✅ 已进入管理模式：可点击各模块的“✏️维护/⬆上传”按钮进行编辑':'已退出管理模式');
+}
+function openAdmin(tab,preselect){
+  if(READ_ONLY_DEMO){showToast('当前为只读演示版，管理功能将在正式权限系统上线后开放');return}
+  document.getElementById('adminModal').classList.add('open');
+  switchAdminTab(tab||'kpi');
+  if(tab==='files'&&preselect)document.getElementById('adminFileModule').value=preselect;
+}
+function switchAdminTab(tab){
+  currentAdminTab=tab;
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.admin-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('adminPane-'+tab).classList.add('active');
+  renderAdminPane(tab);
+}
+function renderAdminPane(tab){
+  if(tab==='kpi'){
+    const k=D.kpi;
+    document.getElementById('adminPane-kpi').innerHTML=
+      '<div class="admin-note">此处维护工作台首页四个指标卡片，保存后立即生效并与相关模块联动。<br><b>“有效证书数量”自动联动“证书分类统计”（当前 '+kpiCertValidTotal()+' 份）、“认证进行中”自动联动“认证进度概览 / 新申请产品认证进度”（当前 '+kpiOngoingTotal()+' 条），无需手工填写。</b></div>'
+      +'<div class="form-row"><label>产品类别数</label><input id="akCatValue" type="number" value="'+k.cat.value+'" style="width:100px"></div>'
+      +'<div class="form-row"><label>指标名称</label><input id="akCatLabel" value="'+escHtml(k.cat.label)+'" style="flex:1;min-width:300px"></div>'
+      +'<div class="form-row"><label>类别小字说明</label><textarea id="akCatSubs" style="flex:1;min-width:300px;height:60px">'+escHtml(k.cat.subs.join('、'))+'</textarea></div>'
+      +'<div class="form-row"><label>有效证书数</label><input value="'+kpiCertValidTotal()+'" readonly style="width:100px;background:var(--bg)"><span style="font-size:12px;color:var(--text3)">自动联动“证书分类统计”</span>'
+      +'<label style="min-width:auto;margin-left:16px">失效证书数</label><input id="akInvalid" type="number" value="'+k.certs.invalid+'" style="width:100px"></div>'
+      +'<div class="form-row"><label>认证进行中</label><input value="'+kpiOngoingTotal()+'" readonly style="width:100px;background:var(--bg)"><span style="font-size:12px;color:var(--text3)">自动联动“新申请产品认证进度”</span>'
+      +'<label style="min-width:auto;margin-left:16px">即将到期证书</label><input id="akExpiring" type="number" value="'+k.expiring+'" style="width:100px"><span style="font-size:12px;color:var(--text3)">3个月内</span></div>'
+      +'<button class="btn btn-primary" onclick="saveKpi()">💾 保存指标</button>';
+  }else if(tab==='stats'){
+    document.getElementById('adminPane-stats').innerHTML=
+      '<div class="admin-note">方式一：直接编辑下表 → 保存；方式二：重新上传《证书分类统计表》Excel文件，统计图和证书总数自动更新（与首页联动）。</div>'
+      +'<div class="form-row"><button class="btn btn-primary" onclick="document.getElementById(\'statsFileInput\').click()">⬆ 上传统计表（Excel）</button>'
+      +'<input type="file" id="statsFileInput" style="display:none" onchange="handleStatsUpload(this)">'
+      +'<span style="font-size:12px;color:var(--text3)">当前关联文件：《'+escHtml((fileById(D.certStatsFile)||{name:'证书分类统计表'}).name)+'》</span></div>'
+      +'<table class="edit-table" id="statsEditTable"><thead><tr><th style="width:60%">类别</th><th>证书数量</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +D.certStats.map((s,i)=>'<tr><td><input value="'+escHtml(s.c)+'" onchange="D.certStats['+i+'].c=this.value"></td>'
+        +'<td><input type="number" value="'+s.n+'" onchange="D.certStats['+i+'].n=parseInt(this.value)||0"></td>'
+        +'<td><button class="mini-btn danger" onclick="D.certStats.splice('+i+',1);renderAdminPane(\'stats\')">删除</button></td></tr>').join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.certStats.push({c:\'新类别\',n:0});renderAdminPane(\'stats\')">➕ 添加类别</button>'
+      +'<button class="btn btn-primary" onclick="saveStats()">💾 保存统计并更新图表</button></div>';
+  }else if(tab==='files'){
+    const modules=[
+      ['法律法规','法律法规文件（标准专栏）'],['认证流程','认证流程（标准专栏）'],
+      ['产品标准文件','产品标准文件（汇总全部产品标准，自动生成台账）'],
+      ['认证统计','证书统计表'],['其他','其他（仅全局搜索可见）']
+    ].concat((D.products||[]).map(function(p){return [p.id,'产品详情：'+p.name]}));
+    document.getElementById('adminPane-files').innerHTML=
+      '<div class="admin-note">上传新文件（<b>不限格式、不限大小</b>），选择归属模块后保存。文件将内嵌进网页，所有人可查看和下载；并自动与首页搜索、标准搜索联动。<br>选择“产品标准文件”时，请同时在“相关产品”中勾选该标准涉及的产品，上传后会自动出现在“产品标准文件 / 产品标准台账”中。</div>'
+      +'<div class="form-row"><label>选择文件</label><input type="file" id="adminFileInput" multiple style="flex:1"></div>'
+      +'<div class="form-row"><label>归属模块</label><select id="adminFileModule" style="flex:1;min-width:260px">'
+      +modules.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+'</select></div>'
+      +'<div class="form-row"><label>相关产品</label><select id="adminStdProducts" multiple size="3" style="flex:1;min-width:260px">'
+      +(D.products||[]).map(p=>'<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+'</option>').join('')+'</select><span style="font-size:12px;color:var(--text3)">仅“产品标准文件”需要选择（可多选）</span></div>'
+      +'<div class="form-row"><label>上传人</label><input id="adminFileUploader" value="质管中心" style="width:160px">'
+      +'<label style="min-width:auto;margin-left:16px">上传日期</label><input id="adminFileDate" type="date" style="width:170px"></div>'
+      +'<div class="form-row"><label>文件名称</label><input id="adminFileName" placeholder="留空则使用文件原名（可省略扩展名）" style="flex:1;min-width:300px"></div>'
+      +'<button class="btn btn-primary" onclick="uploadFiles()">⬆ 上传并保存</button>'
+      +'<div style="font-size:12px;color:var(--text3);margin-top:8px">提示：单文件HTML会把文件内容内嵌到网页中，超大文件会让网页变大；本页上传的文件会同时出现在对应模块列表中，可直接删除。</div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-weight:700;font-size:13px;margin-bottom:8px">平台已有文件（'+D.files.length+'个）</div>'
+      +'<div style="margin-bottom:8px"><input id="adminFileFilter" placeholder="输入关键字筛选文件名…" oninput="filterAdminFiles(this.value)" style="width:100%;border:1px solid var(--border2);border-radius:6px;padding:6px 10px;font-size:12px"></div>'
+      +'<table class="edit-table" id="adminFilesTable"><thead><tr><th>文件名</th><th>模块/文件夹</th><th>上传日期</th><th style="width:130px">操作</th></tr></thead><tbody>'
+      +D.files.map(f=>'<tr data-name="'+escHtml(String(f.name||'').toLowerCase())+'"><td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+escHtml(f.name)+'">'+escHtml(f.name)+'.'+f.ext+(f.pinned?' 📌':'')+'</td>'
+        +'<td>'+escHtml(f.tags.includes('法律法规')?'法律法规':(f.tags.includes('认证流程')?'认证流程':(f.tags.includes('产品标准文件')?'产品标准文件':folderName(f.folder))))+'</td>'
+        +'<td>'+f.date+'</td>'
+        +'<td><button class="mini-btn" onclick="viewFile(\''+f.id+'\')">查看</button> <button class="mini-btn danger" onclick="deleteFile(\''+f.id+'\')">删除</button></td></tr>').join('')
+      +'</tbody></table>';
+    if(!document.getElementById('adminFileDate').value)document.getElementById('adminFileDate').value=new Date().toISOString().slice(0,10);
+
+  }else if(tab==='progress'){
+    document.getElementById('adminPane-progress').innerHTML=
+      '<div class="admin-note">维护首页“认证进度概览”，可新增、修改、删除项目；保存后首页立即更新，并与“认证进行中”指标联动。</div>'
+      +'<table class="edit-table" id="progressEditTable"><thead><tr><th>项目名称</th><th style="width:90px">进度%</th><th>当前阶段</th><th style="width:110px">颜色</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +D.progress.map((p,i)=>'<tr><td><input value="'+escHtml(p.name)+'" onchange="D.progress['+i+'].name=this.value"></td>'
+        +'<td><input type="number" min="0" max="100" value="'+p.pct+'" onchange="D.progress['+i+'].pct=parseInt(this.value)||0"></td>'
+        +'<td><select onchange="var opt=this.options[this.selectedIndex];D.progress['+i+'].stage=opt.value;D.progress['+i+'].pct=parseInt(opt.getAttribute(\'data-pct\'))||0;D.progress['+i+'].color=opt.getAttribute(\'data-color\')||\'blue\'">'+STAGE_OPTIONS.map(o=>'<option value="'+o.v+'" data-pct="'+o.pct+'" data-color="'+o.color+'"'+(p.stage===o.v?' selected':'')+'>'+o.v+'</option>').join('')+'</select></td>'
+        +'<td><select onchange="D.progress['+i+'].color=this.value">'
+        +['blue','yellow','green','red'].map(c=>'<option value="'+c+'"'+(p.color===c?' selected':'')+'>'+({blue:'蓝色',yellow:'黄色',green:'绿色',red:'红色'})[c]+'</option>').join('')
+        +'</select></td>'
+        +'<td><button class="mini-btn danger" onclick="D.progress.splice('+i+',1);renderAdminPane(\'progress\')">删除</button></td></tr>').join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.progress.push({name:\'新认证项目\',pct:0,stage:\'启动\',color:\'blue\'});renderAdminPane(\'progress\')">➕ 新增项目</button>'
+      +'<button class="btn btn-primary" onclick="saveProgress()">💾 保存进度</button></div>';
+  }else if(tab==='alerts'){
+    document.getElementById('adminPane-alerts').innerHTML=
+      '<div class="admin-note">维护“CCC合规预警”：① <b>目录变动</b> 取官网《目录描述与界定》<b>最新2条</b>；② <b>通知公告</b> 取官网《通知公告》<b>最新3条</b>；③ <b>证书到期预警</b> 由《日丰CCC证书总台账》自动生成，无需手工维护。<br>官网数据要求：标题、发布日期、链接必须与 cnca.gov.cn 官网一致，<b>不要填写官网没有的内容</b>；第三栏“AI预警条目”为选填。<br><b>“官网链接”请填该条文件的官网详情页地址</b>：在官网上点开这条文件后，复制浏览器地址栏的链接粘进来（形如 …/tzgg/art/2026/art_xxxxxxxx.html），这样查看人点“查看原文”就能直接打开该文件，不用再自己去官网找。</div>'
+      +'<div style="font-weight:700;font-size:13px;margin:6px 0">① 目录变动（首页最多显示前2条）</div>'
+      +'<table class="edit-table"><thead><tr><th style="width:120px">发布时间</th><th>标题</th><th style="width:112px">栏目标签</th><th style="width:190px">官网链接</th><th>重点内容</th><th style="width:56px">操作</th></tr></thead><tbody>'
+      +(D.cncaCatalogChanges||[]).map(function(c,i){return '<tr>'
+        +'<td><input type="date" value="'+escHtml(c.date||'')+'" onchange="D.cncaCatalogChanges['+i+'].date=this.value"></td>'
+        +'<td><input value="'+escHtml(c.title||'')+'" onchange="D.cncaCatalogChanges['+i+'].title=this.value"></td>'
+        +'<td><input value="'+escHtml(c.tag||'目录描述与界定')+'" onchange="D.cncaCatalogChanges['+i+'].tag=this.value"></td>'
+        +'<td><input value="'+escHtml(c.url||'')+'" onchange="D.cncaCatalogChanges['+i+'].url=this.value"></td>'
+        +'<td><input value="'+escHtml(c.summary||'')+'" onchange="D.cncaCatalogChanges['+i+'].summary=this.value"></td>'
+        +'<td><button class="mini-btn danger" onclick="D.cncaCatalogChanges.splice('+i+',1);saveDelta();renderAlerts();renderAdminPane(\'alerts\')">删除</button></td></tr>'}).join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:8px"><button class="mini-btn" onclick="D.cncaCatalogChanges.push({date:new Date().toISOString().slice(0,10),title:\'新目录变动\',tag:\'目录描述与界定\',url:\'https://www.cnca.gov.cn/hlwfw/ywzl/qzxcprz/index.html\',summary:\'\'});renderAdminPane(\'alerts\')">➕ 新增目录变动</button></div>'
+      +'<div style="font-weight:700;font-size:13px;margin:14px 0 6px">② 通知公告（首页最多显示前3条）</div>'
+      +'<table class="edit-table"><thead><tr><th style="width:120px">发布时间</th><th>标题</th><th style="width:112px">栏目标签</th><th style="width:190px">官网链接</th><th>重点内容</th><th style="width:56px">操作</th></tr></thead><tbody>'
+      +(D.cncaNotifs||[]).map(function(n,i){return '<tr>'
+        +'<td><input type="date" value="'+escHtml(n.date||'')+'" onchange="D.cncaNotifs['+i+'].date=this.value"></td>'
+        +'<td><input value="'+escHtml(n.title||'')+'" onchange="D.cncaNotifs['+i+'].title=this.value"></td>'
+        +'<td><input value="'+escHtml(n.tag||'通知公告')+'" onchange="D.cncaNotifs['+i+'].tag=this.value"></td>'
+        +'<td><input value="'+escHtml(n.url||'')+'" onchange="D.cncaNotifs['+i+'].url=this.value"></td>'
+        +'<td><input value="'+escHtml(n.summary||'')+'" onchange="D.cncaNotifs['+i+'].summary=this.value"></td>'
+        +'<td><button class="mini-btn danger" onclick="D.cncaNotifs.splice('+i+',1);saveDelta();renderAlerts();renderAdminPane(\'alerts\')">删除</button></td></tr>'}).join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:8px"><button class="mini-btn" onclick="D.cncaNotifs.push({date:new Date().toISOString().slice(0,10),title:\'新通知公告\',tag:\'通知公告\',url:\'https://www.cnca.gov.cn/hlwfw/ywzl/qzxcprz/index.html\',summary:\'\'});renderAdminPane(\'alerts\')">➕ 新增通知公告</button></div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-weight:700;font-size:13px;margin-bottom:8px">③ AI预警条目（选填，不影响官网数据）</div>'
+      +'<table class="edit-table"><thead><tr><th>图标</th><th>标题</th><th>来源</th><th>日期</th><th>级别</th><th>样式</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +D.aiAlerts.map((a,i)=>'<tr>'
+        +'<td><input value="'+escHtml(a.icon)+'" style="width:44px;text-align:center" onchange="D.aiAlerts['+i+'].icon=this.value"></td>'
+        +'<td><input value="'+escHtml(a.title)+'" onchange="D.aiAlerts['+i+'].title=this.value"></td>'
+        +'<td><input value="'+escHtml(a.src)+'" onchange="D.aiAlerts['+i+'].src=this.value"></td>'
+        +'<td><input value="'+a.date+'" style="width:100px" onchange="D.aiAlerts['+i+'].date=this.value"></td>'
+        +'<td><input value="'+escHtml(a.level)+'" style="width:60px" onchange="D.aiAlerts['+i+'].level=this.value"></td>'
+        +'<td><select style="width:80px" onchange="D.aiAlerts['+i+'].cls=this.value">'
+        +['warning','ai',''].map(c=>'<option value="'+c+'"'+(a.cls===c?' selected':'')+'>'+({warning:'红色',ai:'黄色','':'紫色'})[c]+'</option>').join('')
+        +'</select></td>'
+        +'<td><button class="mini-btn danger" onclick="D.aiAlerts.splice('+i+',1);renderAdminPane(\'alerts\')">删除</button></td></tr>').join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.aiAlerts.push({icon:\'📢\',title:\'新预警信息\',src:\'AI自动监测\',date:new Date().toISOString().slice(0,10),level:\'关注\',cls:\'ai\'});renderAdminPane(\'alerts\')">➕ 新增预警</button>'
+      +'<button class="btn btn-primary" onclick="saveAlerts()">💾 保存预警</button></div>';
+  }else if(tab==='certLedger'){
+    const cl=D.certLedger||{items:[],reports:[]};
+    document.getElementById('adminPane-certLedger').innerHTML=
+      '<div class="admin-note">维护“证书有效性查验”台账（来源：《威凯证书台账.xlsx》，发证机构：威凯认证检测有限公司）。可按《威凯证书台账》Excel 一键更新台账，也可逐条新增、修改、删除；保存后首页“证书有效性查验”模块立即更新。</div>'
+      +'<div class="form-row"><button class="btn btn-primary" onclick="document.getElementById(\'certLedgerFileInput\').click()">⬆ 上传《威凯证书台账》更新台账</button>'
+      +'<input type="file" id="certLedgerFileInput" style="display:none" onchange="importCertLedgerFile(this)">'
+      +'<span style="font-size:12px;color:var(--text3)">自动识别表头列（新版/旧版台账均可）：序号 / 证书编号 / 产品名称 / 供应商-生产企业 / 委托人-生产者 / 发证日期 / 证书有效期至 / 发证机构</span></div>'
+      +'<div class="form-row"><label>发证机构</label><input id="certLedgerAgency" value="'+escHtml(cl.agency||'威凯认证检测有限公司')+'" style="flex:1;min-width:240px"></div>'
+      +'<div class="form-row"><label>查验官网</label><input id="certLedgerSite" value="'+escHtml(cl.site||'http://www.cvc.org.cn')+'" style="flex:1;min-width:240px"><span style="font-size:12px;color:var(--text3)">证书报告查询 - CCC证书查询</span></div>'
+      +'<div class="form-row"><label>每月查验日</label><input id="certLedgerSchedule" value="'+escHtml(((cl.schedule||[5,20]).join('、')))+'" style="width:150px">'
+      +'<label style="min-width:auto;margin-left:16px">下次自动查验</label><input id="certLedgerNext" type="date" value="'+(cl.nextCheck||'')+'" style="width:170px"></div>'
+      +'<table class="edit-table"><thead><tr><th style="width:54px">序号</th><th>证书编号</th><th>产品名称</th><th>供应商 / 生产企业</th><th style="width:150px">发证日期</th><th style="width:150px">有效期至</th><th style="width:92px">查验结果</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +cl.items.map((x,i)=>'<tr>'
+        +'<td><input value="'+escHtml(String(x.seq||''))+'" style="width:44px" onchange="D.certLedger.items['+i+'].seq=this.value"></td>'
+        +'<td><input value="'+escHtml(x.no||'')+'" onchange="D.certLedger.items['+i+'].no=this.value"></td>'
+        +'<td><input value="'+escHtml(x.product||'')+'" onchange="D.certLedger.items['+i+'].product=this.value"></td>'
+        +'<td><input value="'+escHtml(x.factory||x.supplier||'')+'" onchange="D.certLedger.items['+i+'].factory=this.value"></td>'
+        +'<td><input type="date" value="'+escHtml(x.issueDate||'')+'" onchange="D.certLedger.items['+i+'].issueDate=this.value"></td>'
+        +'<td><input type="date" value="'+escHtml(x.expiry||'')+'" onchange="D.certLedger.items['+i+'].expiry=this.value"></td>'
+        +'<td><select onchange="D.certLedger.items['+i+'].valid=this.value===\'true\'">'
+        +'<option value="true"'+(x.valid!==false?' selected':'')+'>有效</option>'
+        +'<option value="false"'+(x.valid===false?' selected':'')+'>失效</option></select></td>'
+        +'<td><button class="mini-btn danger" onclick="D.certLedger.items.splice('+i+',1);renumberCertLedger();renderAdminPane(\'certLedger\')">删除</button></td></tr>').join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.certLedger.items.push({seq:D.certLedger.items.length+1,no:\'\',product:\'\',factory:\'\',issueDate:\'\',expiry:\'\',valid:true});renderAdminPane(\'certLedger\')">➕ 新增证书</button>'
+      +'<button class="btn btn-primary" onclick="saveCertLedger()">💾 保存台账</button></div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-weight:700;font-size:13px;margin-bottom:8px">历史查验报告（'+((cl.reports||[]).length)+' 份，每次查验均自动生成）</div>'
+      +((cl.reports||[]).length?(cl.reports||[]).map((r,ri)=>'<div class="list-item" style="cursor:default"><div class="li-icon">'+(r.allValid?'✅':'⚠️')+'</div><div class="li-content"><div class="li-title">'+escHtml(r.dateCn||r.date)+' 查验报告</div><div class="li-meta">'+escHtml(r.summary)+'</div></div><div class="tf-actions" style="flex-shrink:0"><button class="mini-btn" onclick="viewCertReport('+ri+')">👁 查看</button><button class="mini-btn" onclick="downloadCertReport('+ri+')">⬇ 下载</button></div></div>').join(''):'<div class="empty-tip">暂无查验报告，可在首页点击“立即查验”生成</div>');
+  }else if(tab==='platform'){
+    document.getElementById('adminPane-platform').innerHTML=
+      '<div class="admin-note"><strong>长期保存机制：</strong>日常修改自动保存在本机浏览器；如需让所有人（其他电脑）看到更新，请点击"导出更新版网页"，将生成的新HTML文件交付IT替换部署，即实现"重新上传→所有人可见"。</div>'
+      +'<div class="form-row"><button class="btn btn-primary" onclick="exportPlatform()">📤 导出更新版网页（含全部数据与文件）</button></div>'
+      +'<div class="form-row"><button class="btn btn-outline" onclick="resetPlatform()">↺ 恢复出厂默认数据（清除本机修改）</button></div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-size:13px;line-height:2">'
+      +'📊 平台版本：'+D.version+'<br>📁 内嵌文件：'+D.files.length+' 个<br>🗂️ 数据最后更新：'+D.updatedAt+'<br>'
+      +'💾 建议使用 Chrome / Edge 浏览器打开；支持部署至OA、内网服务器或直接双击打开。</div>';
+  }else if(tab==='products'){
+    const prods=D.products||[];
+    document.getElementById('adminPane-products').innerHTML=
+      '<div class="admin-note">维护产品分类卡片：可<b>新增/删除产品类别</b>、<b>调整顺序与排版</b>、<b>更换产品图片</b>、<b>调整图片大小</b>、<b>更换底色</b>，并<b>上传/删除证书、型式报告、标准、获证产品清单</b>。保存后首页卡片立即更新。</div>'
+      +'<div class="form-row"><button class="mini-btn primary" onclick="addProduct()">➕ 新增产品类别</button>'
+      +'<button class="btn btn-primary" style="margin-left:8px" onclick="saveProducts()">💾 保存产品详情</button></div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px">'
+      +prods.map(function(p,i){
+        const bg=(typeof p.bg==='string')?p.bg:'#FFFFFF';
+        const size=p.size||'m';
+        const fs=D.files.filter(function(f){return f.tags.includes('CCC产品详情')&&f.tags.includes(p.name)});
+        return '<div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg)">'
+        +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+        +'<img src="'+productImgOf(p)+'" style="width:50px;height:50px;object-fit:contain;border-radius:8px;background:#fff;padding:4px">'
+        +'<input value="'+escHtml(p.name)+'" onchange="D.products['+i+'].name=this.value" style="flex:1;font-weight:700;font-size:14px;border:1px solid var(--border2);border-radius:6px;padding:6px">'
+        +'</div>'
+        +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'
+        +'<button class="mini-btn" onclick="moveProduct('+i+',-1)">⬆ 上移</button>'
+        +'<button class="mini-btn" onclick="moveProduct('+i+',1)">⬇ 下移</button>'
+        +'<button class="mini-btn primary" onclick="uploadProductImage('+i+')">🖼 更换图片</button>'
+        +'<label style="font-size:12px">图片大小</label>'
+        +'<select onchange="D.products['+i+'].size=this.value;saveDelta();renderProductCards()">'
+        +['s','m','l'].map(function(k){return '<option value="'+k+'"'+(size===k?' selected':'')+'>'+({s:'小',m:'中',l:'大'})[k]+'</option>'}).join('')
+        +'</select>'
+        +'<label style="font-size:12px">底色</label>'
+        +'<input type="color" value="'+bg+'" onchange="D.products['+i+'].bg=this.value;saveDelta();renderProductCards()">'
+        +'<button class="mini-btn" onclick="D.products['+i+'].bg=null;saveDelta();renderProductCards()">默认底色</button>'
+        +'</div>'
+        +'<div class="form-row" style="margin:0 0 8px 0"><label style="min-width:70px">描述</label><textarea onchange="D.products['+i+'].desc=this.value" style="flex:1;min-height:50px;border:1px solid var(--border2);border-radius:6px;padding:6px;font-size:12px;font-family:inherit">'+escHtml(p.desc)+'</textarea></div>'
+        +'<div class="form-row" style="margin:0 0 8px 0">'
+        +'<label style="min-width:70px">型号数</label><input type="number" value="'+p.modelCount+'" style="width:90px" onchange="D.products['+i+'].modelCount=parseInt(this.value)||0">'
+        +'<label style="min-width:auto;margin-left:8px">证书数</label><input type="number" value="'+p.certCount+'" style="width:90px" onchange="D.products['+i+'].certCount=parseInt(this.value)||0">'
+        +'<label style="min-width:auto;margin-left:8px">标准数</label><input type="number" value="'+p.stdCount+'" style="width:90px" onchange="D.products['+i+'].stdCount=parseInt(this.value)||0">'
+        +'</div>'
+        +'<div style="font-size:11px;color:var(--text3);margin-bottom:6px">该类别已上传文件 '+fs.length+' 份</div>'
+        +'<div style="max-height:150px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:6px;margin-bottom:8px">'
+        +(fs.length?fs.map(function(f){return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+escHtml(f.name)+'">'+escHtml(f.name)+'.'+f.ext+'</span><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">查看</button><button class="mini-btn danger" onclick="deleteFile(\''+f.id+'\')">删除</button></div>'}).join(''):'<div style="font-size:12px;color:var(--text3)">暂无文件</div>')
+        +'</div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        +'<button class="mini-btn primary" onclick="uploadProductFiles('+i+',\'CCC证书\')">⬆ 上传证书/型式报告</button>'
+        +'<button class="mini-btn primary" onclick="uploadProductFiles('+i+',\'标准\')">⬆ 上传标准</button>'
+        +'<button class="mini-btn primary" onclick="uploadProductFiles('+i+',\'获证产品清单\')">⬆ 上传获证产品清单</button>'
+        +'<button class="mini-btn danger" onclick="deleteProduct('+i+')">🗑 删除该类别</button>'
+        +'</div>'
+        +'</div>';
+      }).join('')+'</div>';
+  }else if(tab==='newprogress'){
+    document.getElementById('adminPane-newprogress').innerHTML=
+      '<div class="admin-note">维护“认证管理→新申请产品认证进度”列表：可<b>新增、修改、删除任意一行</b>，并在“证书附件”列<b>上传/删除附件</b>。保存后首页“认证进度概览”与首页“认证进行中”指标立即同步。<br>状态为“已完成”的记录会保留30天后自动清除（管理员也可随时手动删除）。</div>'
+      +'<table class="edit-table"><thead><tr><th style="width:32px">序号</th><th>申请编号</th><th>产品名称</th><th>申请部门</th><th style="width:130px">申请时间</th><th>目前进度</th><th style="width:130px">预计完成</th><th style="width:70px">状态</th><th style="width:150px">证书附件</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +D.newProgress.map((r,i)=>{
+        const atts=(r.attachments||[]);
+        return '<tr>'
+        +'<td>'+(i+1)+'</td>'
+        +'<td><input value="'+escHtml(r.code)+'" onchange="D.newProgress['+i+'].code=this.value"></td>'
+        +'<td><input value="'+escHtml(r.product)+'" onchange="D.newProgress['+i+'].product=this.value"></td>'
+        +'<td><input value="'+escHtml(r.dept)+'" onchange="D.newProgress['+i+'].dept=this.value"></td>'
+        +'<td><input type="date" value="'+r.applyDate+'" onchange="D.newProgress['+i+'].applyDate=this.value"></td>'
+        +'<td><select onchange="D.newProgress['+i+'].stage=this.value;D.newProgress['+i+'].pct=this.options[this.selectedIndex].getAttribute(\'data-pct\')|0">'
+        +STAGE_OPTIONS.map(o=>'<option value="'+o.v+'" data-pct="'+o.pct+'"'+(r.stage===o.v?' selected':'')+'>'+o.v+'</option>').join('')
+        +'</select></td>'
+        +'<td><input type="date" value="'+r.eta+'" onchange="D.newProgress['+i+'].eta=this.value"></td>'
+        +'<td><select onchange="D.newProgress['+i+'].status=this.value">'
+        +['进行中','已完成'].map(o=>'<option value="'+o+'"'+((r.status||(r.pct>=100?'已完成':'进行中'))===o?' selected':'')+'>'+o+'</option>').join('')
+        +'</select></td>'
+        +'<td>'+(atts.length?atts.map(function(a){return '<div style="font-size:11px;white-space:nowrap">📎 '+escHtml(a.name)+' <a class="link" onclick="deleteNewProgressAttachment('+i+')">删除</a></div>'}).join(''):'—')
+        +'<button class="mini-btn" onclick="uploadNewProgressAttachment('+i+')">⬆ 上传</button></td>'
+        +'<td><button class="mini-btn danger" onclick="if(confirm(\'确认删除该条认证进度？\')){D.newProgress.splice('+i+',1);saveDelta();renderNewProgress();renderAdminPane(\'newprogress\')}">删除</button></td>'
+        +'</tr>';
+      }).join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.newProgress.push({code:\'NEW-\'+(D.newProgress.length+1),product:\'新产品\',dept:\'研发部\',applyDate:new Date().toISOString().slice(0,10),stage:\'资料/样品准备\',pct:20,eta:new Date(Date.now()+90*86400000).toISOString().slice(0,10),status:\'进行中\',attachments:[]});renderAdminPane(\'newprogress\')">➕ 新增一行</button>'
+      +'<button class="btn btn-primary" onclick="saveNewProgress()">💾 保存新申请进度</button></div>';
+  }else if(tab==='catalog'){
+    const vs=catalogVersions();
+    const cur=catalogCurrentVersion();
+    document.getElementById('adminPane-catalog').innerHTML=
+      '<div class="admin-note">CCC目录管理：当认证监管总局发布新版本《强制性产品认证目录》时，管理员可在此上传新版文件，系统会生成<b>新的目录版本</b>并把“当前目录”的名称与实际内容一并更新；支持<b>上传多份目录</b>，也可删除不再使用的版本。<b>查询时会同时检索全部目录版本，结果标注来自哪份目录的第几条/第几页。</b></div>'
+      +'<div class="form-row"><label>当前目录</label><input value="'+escHtml((cur&&cur.name)||'')+'" style="flex:1" readonly></div>'
+      +'<div class="form-row"><label>上传人</label><input id="catalogUploader" value="质管中心-张小梅" style="width:180px">'
+      +'<label style="min-width:auto;margin-left:14px">更新日期</label><input id="catalogDate" type="date" style="width:170px"></div>'
+      +'<div class="form-row"><input id="catalogNewName" placeholder="新目录名称（留空则使用上传文件名）" style="flex:1;min-width:260px;border:1px solid var(--border2);border-radius:6px;padding:6px 10px;font-size:12px"></div>'
+      +'<div class="form-row"><label style="vertical-align:top">目录条目</label><textarea id="catalogEntries" placeholder="用于检索的目录条目，每行一条，例如：第12页 电线电缆-额定电压450/750V及以下聚氯乙烯绝缘电缆…&#10;（浏览器无法自动解析PDF文字；留空则新目录仅支持打开/下载，不影响其他版本检索）" style="flex:1;min-height:110px"></textarea>'
+      +'<button class="mini-btn" style="margin-left:8px" onclick="document.getElementById(\'catalogTextFile\').click()">📄 导入文本</button>'
+      +'<input type="file" id="catalogTextFile" style="display:none" onchange="importCatalogText(this)"></div>'
+      +'<div class="form-row"><button class="btn btn-primary" onclick="document.getElementById(\'catalogFileInput\').click()">⬆ 上传新版本CCC目录</button>'
+      +'<input type="file" id="catalogFileInput" style="display:none" onchange="uploadCatalog(this)">'
+      +'<button class="btn btn-primary" style="margin-left:8px" onclick="saveCatalog()">💾 保存CCC目录设置</button></div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-weight:700;font-size:13px;margin-bottom:8px">当前目录类别（前8类预览）：</div>'
+      +'<div style="font-size:13px;line-height:1.9">'
+      +((cur&&cur.cats&&cur.cats.length)?cur.cats.slice(0,8).map((c,i)=>'<span class="badge badge-blue" style="margin:2px">'+(i+1)+'. '+escHtml(c.name)+'</span>').join(''):'<span style="color:var(--text3);font-size:12px">当前版本暂无分类信息</span>')
+      +'</div>'
+      +'<div class="divider"></div>'
+      +'<div style="font-weight:700;font-size:13px;margin-bottom:8px">已上传的目录版本（共 '+vs.length+' 份）</div>'
+      +'<table class="edit-table"><thead><tr><th>目录名称</th><th style="width:110px">更新日期</th><th style="width:110px">上传人</th><th style="width:90px">检索条目</th><th style="width:190px">操作</th></tr></thead><tbody>'
+      +vs.map(function(v,i){
+        const isCur=(cur&&v.id===cur.id);
+        return '<tr><td><strong>'+escHtml(v.name)+'</strong>'+(isCur?' <span class="badge badge-green">当前目录</span>':'')+'</td>'
+        +'<td>'+escHtml(v.date||'')+'</td><td>'+escHtml(v.uploader||'')+'</td><td>'+((v.entries||[]).length)+' 条</td>'
+        +'<td><button class="mini-btn primary" onclick="viewFile(\''+v.fileId+'\')">查看</button>'
+        +(isCur?'':'<button class="mini-btn" onclick="setCurrentCatalog('+i+')">设为当前</button>')
+        +(v.builtin?'':'<button class="mini-btn danger" onclick="deleteCatalogVersion('+i+')">删除</button>')
+        +'</td></tr>';
+      }).join('')
+      +'</tbody></table>';
+    if(!document.getElementById('catalogDate').value)document.getElementById('catalogDate').value=new Date().toISOString().slice(0,10);
+  }else if(tab==='flow'){
+    const steps=flowSteps();
+    document.getElementById('adminPane-flow').innerHTML=
+      '<div class="admin-note">维护“标准专栏→认证流程”：可<b>新增 / 修改 / 删除</b>流程步骤（序号、名称、说明、状态），也可在“文件资料管理→认证流程”中<b>上传 / 删除</b>流程文件。保存后首页“认证流程”立即更新。</div>'
+      +'<table class="edit-table"><thead><tr><th style="width:60px">序号</th><th style="width:150px">步骤名称</th><th>步骤说明</th><th style="width:110px">状态</th><th style="width:110px">连接线</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +steps.map(function(s,i){return '<tr>'
+        +'<td><input value="'+escHtml(String(s.no||(i+1)))+'" style="width:46px" onchange="D.flowSteps['+i+'].no=this.value"></td>'
+        +'<td><input value="'+escHtml(s.name||'')+'" onchange="D.flowSteps['+i+'].name=this.value"></td>'
+        +'<td><input value="'+escHtml(s.desc||'')+'" onchange="D.flowSteps['+i+'].desc=this.value"></td>'
+        +'<td><select onchange="D.flowSteps['+i+'].state=this.value">'
+        +[['','未开始'],['active','进行中'],['done','已完成']].map(function(o){return '<option value="'+o[0]+'"'+(String(s.state||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')
+        +'</select></td>'
+        +'<td><select onchange="D.flowSteps['+i+'].arrow=this.value">'
+        +[['','普通'],['done','已完成']].map(function(o){return '<option value="'+o[0]+'"'+(String(s.arrow||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')
+        +'</select></td>'
+        +'<td><button class="mini-btn danger" onclick="deleteFlowStep('+i+')">删除</button></td></tr>'}).join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="addFlowStep()">➕ 新增流程步骤</button>'
+      +'<button class="mini-btn" onclick="moveFlowStep(-1)">⬆ 上移最后一项</button>'
+      +'<button class="btn btn-primary" onclick="saveFlowSteps()">💾 保存认证流程</button></div>'
+      +'<div style="margin-top:14px;font-weight:700;font-size:13px;margin-bottom:8px">流程文件（可上传 / 删除）</div>'
+      +'<div id="flowAdminDocs"></div>'
+      +'<div class="form-row" style="margin-top:10px"><button class="mini-btn primary" onclick="openAdmin(\'files\',\'认证流程\')">⬆ 上传流程文件</button></div>';
+    renderFlowAdminDocs();
+  }else if(tab==='faq'){
+    document.getElementById('adminPane-faq').innerHTML=
+      '<div class="admin-note">维护"常见问题解答"列表：管理员可新增、修改、删除问题及答案。保存后整个平台可见。</div>'
+      +'<table class="edit-table"><thead><tr><th>问题</th><th>答案</th><th style="width:60px">操作</th></tr></thead><tbody>'
+      +D.faqItems.map((q,i)=>'<tr>'
+        +'<td><textarea onchange="D.faqItems['+i+'].q=this.value" style="width:100%;min-height:40px;border:1px solid var(--border2);border-radius:5px;padding:5px;font-family:inherit">'+escHtml(q.q)+'</textarea></td>'
+        +'<td><textarea onchange="D.faqItems['+i+'].a=this.value" style="width:100%;min-height:60px;border:1px solid var(--border2);border-radius:5px;padding:5px;font-family:inherit">'+escHtml(q.a)+'</textarea></td>'
+        +'<td><button class="mini-btn danger" onclick="D.faqItems.splice('+i+',1);renderAdminPane(\'faq\')">删除</button></td></tr>').join('')
+      +'</tbody></table>'
+      +'<div class="form-row" style="margin-top:12px">'
+      +'<button class="mini-btn" onclick="D.faqItems.push({q:\'新问题\',a:\'答案内容...\'});renderAdminPane(\'faq\')">➕ 新增问题</button>'
+      +'<button class="btn btn-primary" onclick="saveFAQ()">💾 保存FAQ</button></div>';
+  }
+}
+function refreshAllViews(){
+  try{
+    renderKPI();renderCertStats();renderLawFiles();renderAlerts();renderProgress();
+    renderFolders();renderFlowDocs();renderHotSearch();renderCatalogBrowse();
+    renderProductCards();renderFAQ();renderCertValidation();
+    if(typeof renderCertLedgerTotalLink==='function')renderCertLedgerTotalLink();
+    const t=(typeof currentAdminTab!=='undefined')?currentAdminTab:'';
+    if(t&&document.getElementById('adminPane-'+t))renderAdminPane(t);
+  }catch(e){console.warn('refreshAllViews',e)}
+}/* ========== V4.1: 更新通知（管理员上传新文件/清单后提示） ========== */
+function updateLogList(){
+  if(!D.updateLog)D.updateLog=[];
+  return D.updateLog;
+}
+function unreadUpdateCount(){
+  return updateLogList().filter(function(x){return !x.read}).length;
+}
+function logUpdate(rec){
+  const list=updateLogList();
+  const now=new Date();
+  const item=Object.assign({},rec||{});
+  item.id='up'+Date.now()+Math.floor(Math.random()*1000);
+  item.time=String(now.getFullYear())+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate())+' '+p2(now.getHours())+':'+p2(now.getMinutes());
+  item.read=false;
+  list.unshift(item);
+  if(list.length>300)D.updateLog=list.slice(0,300);
+  renderUpdateBadge();
+}
+function renderUpdateBadge(){
+  const el=document.getElementById('alertBadge');
+  if(!el)return;
+  const n=unreadUpdateCount();
+  el.textContent=String(n);
+  el.style.display=n>0?'':'none';
+  const btn=document.getElementById('noticeBtn');
+  if(btn)btn.title='更新通知（'+n+' 条未读，点击查看什么时候更新了什么）';
+}
+function moduleLabelOf(m){
+  if(m==='法律法规')return '法律法规文件';
+  if(m==='认证流程')return '认证流程文件';
+  if(m==='产品标准文件')return '产品标准文件（标准）';
+  if(m==='认证统计')return '证书分类统计表';
+  if(m==='其他')return '其他文件';
+  const p=(D.products||[]).filter(function(x){return x.id===m})[0];
+  if(p)return '产品详情 · '+p.name;
+  return folderName(m)||m;
+}
+function openUpdatePanel(){
+  const list=updateLogList();
+  const rows=list.length?list.map(function(x){
+    return '<div class="list-item" style="cursor:default">'
+      +'<div class="li-icon">'+(x.read?'📄':'🆕')+'</div>'
+      +'<div class="li-content"><div class="li-title">'+escHtml(x.name||'')+'</div>'
+      +'<div class="li-meta"><span>🕒 '+escHtml(x.time||'')+'</span><span>'+escHtml(x.label||'')+'</span>'
+      +(x.uploader?'<span>上传人 '+escHtml(x.uploader)+'</span>':'')
+      +(x.size?'<span>'+escHtml(String(x.size))+'</span>':'')+'</div></div></div>';
+  }).join(''):'<div class="empty-tip">暂无更新记录<br><span style="font-size:11px">管理员上传新文件 / 清单后，这里会显示"什么时候、更新了什么"</span></div>';
+  document.getElementById('folderModalIcon').textContent='🔔';
+  document.getElementById('folderModalTitle').textContent='更新通知（共 '+list.length+' 条）';
+  document.getElementById('folderModalBody').innerHTML=rows
+    +'<div class="admin-only" style="margin-top:12px;text-align:right"><button class="mini-btn danger" onclick="clearUpdateLog()">🗑 清空更新记录</button></div>';
+  document.getElementById('folderModal').classList.add('open');
+  let changed=false;
+  if(!READ_ONLY_DEMO){
+    list.forEach(function(x){if(!x.read){x.read=true;changed=true}});
+    if(changed)saveDelta();
+  }
+  renderUpdateBadge();
+}
+function clearUpdateLog(){
+  if(!isAdmin()){showToast('请先进入管理模式');return}
+  if(!confirm('确认清空全部更新记录？'))return;
+  D.updateLog=[];
+  saveDelta();openUpdatePanel();showToast('🗑️ 更新记录已清空');
+}function filterAdminFiles(kw){
+  const k=String(kw||'').toLowerCase();
+  document.querySelectorAll('#adminFilesTable tbody tr').forEach(function(tr){
+    const nm=tr.getAttribute('data-name')||'';
+    tr.style.display=(!k||nm.indexOf(k)>=0)?'':'none';
+  });
+}
+function stdTagList(){
+  const el=document.getElementById('adminStdProducts');
+  if(!el)return [];
+  return Array.prototype.slice.call(el.selectedOptions||[]).map(function(o){return o.value}).filter(Boolean);
+}
+function addProduct(){
+  if(!D.products)D.products=[];
+  const id='prod-new-'+(D.products.length+1)+'-'+Math.floor(Math.random()*1000);
+  D.products.push({id:id,iconKey:'gxp',name:'新产品类别',desc:'请填写产品类别说明',modelCount:0,certCount:0,stdCount:0,size:'m'});
+  saveDelta();renderProductCards();renderAdminPane('products');
+  showToast('✅ 已新增产品类别，可继续修改名称、图片与文件');
+}
+function moveProduct(i,dir){
+  const list=D.products||[];const j=i+dir;
+  if(j<0||j>=list.length)return;
+  const t=list[i];list[i]=list[j];list[j]=t;
+  saveDelta();renderProductCards();renderAdminPane('products');
+}
+function deleteProduct(i){
+  const p=(D.products||[])[i];if(!p)return;
+  if(!confirm('确认删除产品类别“'+p.name+'”？该类别下的卡片将不再显示（已上传的文件仍保留在文件资料管理中）。'))return;
+  D.products.splice(i,1);
+  saveDelta();renderProductCards();renderAdminPane('products');showToast('🗑️ 已删除产品类别');
+}
+function uploadProductImage(i){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  const p=(D.products||[])[i];if(!p)return;
+  const inp=document.createElement('input');inp.type='file';
+  inp.onchange=function(){
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=function(){
+      p.img=rd.result;
+      saveDelta();renderProductCards();renderAdminPane('products');
+      showToast('✅ 产品图片已更新：'+f.name);
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+function uploadProductFiles(i,kind){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  const p=(D.products||[])[i];if(!p)return;
+  const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+  inp.onchange=function(){
+    const files=Array.prototype.slice.call(inp.files||[]);
+    if(!files.length)return;
+    let done=0;
+    files.forEach(function(f){
+      const rd=new FileReader();
+      rd.onload=function(){
+        const ext=(f.name.split('.').pop()||'').toLowerCase();
+        const tags=['CCC产品详情',p.name,'标准专栏'];
+        if(kind==='CCC证书')tags=['CCC证书','CCC产品详情',p.name,'CCC证书',ext.toUpperCase()];
+        else if(kind==='标准')tags=['CCC产品详情',p.name,'标准'];
+        else if(kind==='获证产品清单')tags=['CCC产品详情',p.name,'获证产品清单'];
+        if(!D.extraFiles)D.extraFiles=[];
+        D.extraFiles.push({id:'f-u'+Date.now()+Math.floor(Math.random()*1000),
+          name:f.name.replace(/\.[^.]+$/,''),no:'—',ext:ext,folder:p.id,folderAlias:[],tags:tags,
+          date:new Date().toISOString().slice(0,10),uploader:'质管中心',pinned:false,
+          size:Math.round(f.size/1024),data:rd.result});
+        done++;
+        if(done===files.length){
+          logUpdate({name:f.name,label:'产品详情 · '+p.name+' · '+kind,uploader:'质管中心',size:fmtSize(Math.round(f.size/1024))});
+          saveDelta();D=loadD();renderAll();renderAdminPane('products');
+          showToast('✅ 已上传 '+done+' 个文件到“'+p.name+'”');
+        }
+      };
+      rd.readAsDataURL(f);
+    });
+  };
+  inp.click();
+}
+function saveKpi(){
+  D.kpi.cat.value=parseInt(document.getElementById('akCatValue').value)||8;
+  D.kpi.cat.label=document.getElementById('akCatLabel').value;
+  D.kpi.cat.subs=document.getElementById('akCatSubs').value.split(/[、,，;；\s]+/).filter(Boolean);
+  const iv=document.getElementById('akInvalid');if(iv)D.kpi.certs.invalid=parseInt(iv.value)||0;
+  const ex=document.getElementById('akExpiring');if(ex)D.kpi.expiring=parseInt(ex.value)||0;
+  D.kpi.certs.valid=kpiCertValidTotal();
+  D.kpi.ongoing=kpiOngoingTotal();
+  saveDelta();refreshAllViews();showToast('✅ 首页指标已保存并更新');
+}
+function saveStats(){
+  saveDelta();refreshAllViews();showToast('✅ 证书分类统计已保存，图表、证书总数与首页“有效证书数量”已联动更新');
+}
+function saveProgress(){
+  saveDelta();
+  D.kpi.ongoing=D.progress.length;saveDelta();refreshAllViews();
+  showToast('✅ 认证进度已保存，“认证进行中”指标已同步为 '+D.progress.length);
+}
+function saveAlerts(){
+  saveDelta();refreshAllViews();showToast('✅ 合规预警已保存，首页与AI智能中心已同步');
+}
+function saveProducts(){
+  saveDelta();refreshAllViews();showToast('✅ 产品详情已保存，分类卡片已更新');
+}
+function saveNewProgress(){
+  saveDelta();refreshAllViews();showToast('✅ 新申请进度已保存');
+}
+function saveFAQ(){
+  saveDelta();refreshAllViews();showToast('常见问题解答已保存');
+}
+function renderFAQ(){
+  const list=document.getElementById('faqList');
+  if(!list)return;
+  const items=D.faqItems||[];
+  if(!items.length){list.innerHTML='<div class="empty-tip">暂无常见问题，管理员可在管理模式中添加</div>';return}
+  list.innerHTML=items.map((it,i)=>
+    '<div class="faq-item" data-index="'+i+'">'
+    +'<div class="faq-question" onclick="toggleFAQ(this)"><span>Q'+(i+1)+': '+escHtml(it.q)+'</span><span class="faq-icon">▼</span></div>'
+    +'<div class="faq-answer"><p>'+escHtml(it.a).replace(/\n/g,'<br>')+'</p>'
+    +'<div class="admin-only" style="margin-top:8px"><button class="mini-btn danger" onclick="event.stopPropagation();deleteFAQ('+i+')">🗑 删除</button></div></div>'
+    +'</div>'
+  ).join('');
+}
+function addFAQ(){
+  const q=prompt('请输入问题：');
+  if(!q)return;
+  const a=prompt('请输入答案：');
+  if(a===null)return;
+  if(!D.faqItems)D.faqItems=[];
+  D.faqItems.push({q:q.trim(),a:a.trim()});
+  saveDelta();
+  renderFAQ();
+  showToast('✅ 已新增常见问题');
+}
+function deleteFAQ(idx){
+  if(!confirm('确认删除该常见问题？'))return;
+  if(!D.faqItems||idx<0||idx>=D.faqItems.length)return;
+  D.faqItems.splice(idx,1);
+  saveDelta();
+  renderFAQ();
+  showToast('✅ 已删除常见问题');
+}
+function catalogEntriesTextValue(){
+  const el=document.getElementById('catalogEntries');
+  return el?el.value:'';
+}
+function importCatalogText(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    const el=document.getElementById('catalogEntries');
+    if(el)el.value=String(rd.result||'');
+    showToast('✅ 已导入目录条目文本，共 '+parseCatalogText(String(rd.result||'')).length+' 条，请点击“上传新版本CCC目录”一并保存');
+  };
+  rd.readAsText(f);
+  input.value='';
+}
+function uploadCatalog(input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  const dateEl=document.getElementById('catalogDate');
+  const upEl=document.getElementById('catalogUploader');
+  const nmEl=document.getElementById('catalogNewName');
+  const date=(dateEl&&dateEl.value)||new Date().toISOString().slice(0,10);
+  const uploader=(upEl&&upEl.value)||'质管中心-张小梅';
+  const newName=((nmEl&&nmEl.value.trim())||file.name.replace(/\.[^.]+$/,''));
+  const entries=parseCatalogText(catalogEntriesTextValue());
+  const reader=new FileReader();
+  reader.onload=function(){
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    const stamp=Date.now();
+    const fid='f-cat-'+stamp;
+    const vid='cat-'+stamp;
+    if(!D.extraFiles)D.extraFiles=[];
+    D.extraFiles.push({id:fid,name:newName,no:'—',ext:ext,folder:'',folderAlias:[],
+      tags:['法律法规','CCC目录','认证专栏'],date:date,uploader:uploader,pinned:false,
+      size:Math.round(file.size/1024),data:reader.result});
+    if(!D.catalogVersions)D.catalogVersions=[];
+    D.catalogVersions.push({id:vid,name:newName,fileId:fid,date:date,uploader:uploader,
+      entries:entries,cats:(D.catalogCats||[]).map(function(c){return {name:c.name,count:c.count}})});
+    D.catalogCurrentId=vid;
+    D.dataUpdatedAt=new Date().toISOString().slice(0,10);
+    logUpdate({name:newName+((ext)?('.'+ext):''),label:'CCC认证目录（新版本）'+(entries.length?('，检索条目 '+entries.length+' 条'):''),uploader:uploader,size:fmtSize(Math.round(file.size/1024))});
+    saveDelta();D=loadD();
+    renderCatalogBrowse();renderLawFiles();renderAlerts();
+    renderAdminPane('catalog');
+    showToast('✅ 新版CCC目录已上传并设为当前目录：'+newName);
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+function renumberCertLedger(){
+  const cl=D.certLedger;
+  if(!cl||!cl.items)return;
+  cl.items.forEach(function(x,i){x.seq=String(i+1)});
+  saveDelta();
+}
+function saveFlowSteps(){saveDelta();refreshAllViews();showToast('✅ 认证流程已保存');}
+function addFlowStep(){
+  const list=flowSteps();
+  list.push({no:list.length+1,name:'新流程步骤',desc:'请填写说明',state:'',arrow:''});
+  saveDelta();renderFlowSteps();renderAdminPane('flow');
+}
+function deleteFlowStep(i){
+  const list=flowSteps();if(i<0||i>=list.length)return;
+  if(!confirm('确认删除该流程步骤？'))return;
+  list.splice(i,1);saveDelta();renderFlowSteps();renderAdminPane('flow');
+}
+function moveFlowStep(dir){
+  const list=flowSteps();
+  if(dir<0&&list.length>1){const t=list.pop();list.unshift(t);saveDelta();renderFlowSteps();renderAdminPane('flow');}
+}
+function renderFlowAdminDocs(){
+  const box=document.getElementById('flowAdminDocs');
+  if(!box)return;
+  const docs=D.files.filter(function(f){return f.tags.includes('认证流程')});
+  box.innerHTML=docs.length?docs.map(function(f){
+    return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(f.name)+'.'+f.ext+'</span><button class="mini-btn primary" onclick="viewFile(\''+f.id+'\')">查看</button><button class="mini-btn" onclick="downloadFile(\''+f.id+'\')">下载</button><button class="mini-btn danger" onclick="deleteFile(\''+f.id+'\')">删除</button></div>';
+  }).join(''):'<div class="empty-tip">暂无流程文件</div>';
+}
+function setCurrentCatalog(i){
+  const v=catalogVersions()[i];if(!v)return;
+  D.catalogCurrentId=v.id;
+  saveDelta();renderCatalogBrowse();renderAdminPane('catalog');
+  showToast('✅ 已将“'+v.name+'”设为当前目录');
+}
+function deleteCatalogVersion(i){
+  const v=catalogVersions()[i];
+  if(!v||v.builtin)return;
+  if(!confirm('确认删除目录版本“'+v.name+'”？'))return;
+  D.catalogVersions=(D.catalogVersions||[]).filter(function(x){return x.id!==v.id});
+  if(v.fileId)D.extraFiles=(D.extraFiles||[]).filter(function(f){return f.id!==v.fileId});
+  if(D.catalogCurrentId===v.id)D.catalogCurrentId=null;
+  saveDelta();D=loadD();
+  renderCatalogBrowse();renderLawFiles();renderAlerts();renderAdminPane('catalog');
+  showToast('🗑️ 已删除目录版本');
+}
+function saveCatalog(){
+  const cur=catalogCurrentVersion();
+  if(cur&&!cur.builtin){
+    const nm=document.getElementById('catalogNewName');
+    const el=document.getElementById('catalogEntries');
+    if(nm&&nm.value.trim())cur.name=nm.value.trim();
+    if(el)cur.entries=parseCatalogText(el.value);
+  }
+  D.dataUpdatedAt=new Date().toISOString().slice(0,10);
+  saveDelta();D=loadD();refreshAllViews();renderAdminPane('catalog');
+  showToast('✅ CCC目录设置已保存');
+}
+function deleteFile(id){
+  if(!confirm('确认删除该文件？删除后可通过“恢复出厂默认数据”找回初始文件。'))return;
+  if(!D.extraFiles)D.extraFiles=[];
+  if(APP.files.some(f=>f.id===id)){D.deletedIds.push(id)}else{D.extraFiles=D.extraFiles.filter(f=>f.id!==id)}
+  saveDelta();D=loadD();
+  renderAll();renderAdminPane('files');showToast('🗑️ 文件已删除');
+}
+function uploadFiles(){
+  const input=document.getElementById('adminFileInput');
+  const module=document.getElementById('adminFileModule').value;
+  const uploader=document.getElementById('adminFileUploader').value||'质管中心';
+  const date=document.getElementById('adminFileDate').value||new Date().toISOString().slice(0,10);
+  const customName=document.getElementById('adminFileName').value.trim();
+  if(!input.files.length){showToast('请选择要上传的文件');return}
+  let pending=Array.from(input.files);
+  let done=0;
+  pending.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const ext=file.name.split('.').pop().toLowerCase();
+      const base=customName&&pending.length===1?customName:file.name.replace(/\.[^.]+$/,'');
+      let tags=['其他'];
+      let folder='';
+      if(module==='法律法规'){tags=['法律法规','认证专栏']}
+      else if(module==='认证流程'){tags=['认证流程','标准专栏']}
+      else if(module==='认证统计'){tags=['认证统计','工作台']}
+      else if(module==='产品标准文件'){tags=['产品标准文件','标准专栏','国家标准','标准'].concat(stdTagList())}
+      else if(module==='其他'){tags=['其他']}
+      else if(module.startsWith('prod-')){
+        // 产品详情分类
+        const prodMap={};
+        (D.products||[]).forEach(function(p){prodMap[p.id]=p.name});
+        const prodName=prodMap[module]||'其他';
+        tags=['CCC产品详情',prodName,'标准专栏'];
+        folder=module;
+      }
+      else{folder=module;tags=['标准专栏','国家标准']}
+      if(!D.extraFiles)D.extraFiles=[];
+      D.extraFiles.push({
+        id:'f-u'+Date.now()+Math.floor(Math.random()*1000),
+        name:base,no:'—',ext:ext,folder:folder,folderAlias:[],tags:tags,
+        date:date,uploader:uploader,pinned:false,size:Math.round(file.size/1024),
+        data:reader.result
+      });
+      logUpdate({name:base+'.'+ext,label:'文件资料管理 · '+moduleLabelOf(module),uploader:uploader,size:fmtSize(Math.round(file.size/1024))});
+      done++;
+      if(done===pending.length){
+        saveDelta();D=loadD();renderAll();
+        document.getElementById('adminFileInput').value='';
+        renderAdminPane('files');
+        showToast('✅ 成功上传 '+done+' 个文件，已与搜索和对应模块联动');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function handleStatsUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  try{
+    let stats;
+    if(file.name.toLowerCase().endsWith('.csv')){
+      const text=await file.text();
+      stats=parseCsvStats(text);
+    }else{
+      stats=await parseXlsxStats(file);
+    }
+    if(!stats||!stats.length)throw new Error('未能从文件中解析出数据');
+    D.certStats=stats;
+    logUpdate({name:file.name,label:'证书分类统计表（'+stats.reduce((s,x)=>s+x.n,0)+' 份证书）',uploader:'质管中心',size:fmtSize(Math.round(file.size/1024))});
+    saveDelta();renderCertStats();renderAdminPane('stats');
+    showToast('✅ 统计表已更新：共 '+stats.reduce((s,x)=>s+x.n,0)+' 份证书，图表已联动刷新');
+  }catch(e){
+    showToast('⚠️ 解析失败：'+e.message+'（可改用表格直接编辑，或上传CSV）');
+  }
+  input.value='';
+}
+function parseCsvStats(text){
+  const rows=text.split(/\r?\n/).filter(r=>r.trim());
+  const stats=[];
+  rows.forEach((r,i)=>{
+    const cells=r.split(/[,\t，]/).map(c=>c.replace(/^"|"$/g,'').trim());
+    if(cells.length<2)return;
+    const n=parseInt(cells[1])||parseInt((cells[1]||'').replace(/\D/g,''))||0;
+    if(i===0&&/类别|名称/.test(cells[0]))return;
+    if(cells[0])stats.push({c:cells[0],n:n});
+  });
+  return stats;
+}
+async function parseXlsxStats(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const td=new TextDecoder();
+  const entries={};
+  let pos=0;
+  while(pos<buf.length-4){
+    if(buf[pos]===0x50&&buf[pos+1]===0x4b&&buf[pos+2]===0x03&&buf[pos+3]===0x04){
+      const dv=new DataView(buf.buffer,pos);
+      const method=dv.getUint16(8,true);
+      let compSize=dv.getUint32(18,true);
+      const nameLen=dv.getUint16(26,true);
+      const extraLen=dv.getUint16(28,true);
+      const name=td.decode(buf.slice(pos+30,pos+30+nameLen));
+      const start=pos+30+nameLen+extraLen;
+      if(compSize===0){
+        let q=start;
+        while(q<buf.length-4&&!(buf[q]===0x50&&buf[q+1]===0x4b&&(buf[q+2]===0x03||buf[q+2]===0x01||buf[q+2]===0x05)))q++;
+        compSize=q-start;
+      }
+      if(!entries[name])entries[name]={method:method,start:start,size:compSize};
+      pos=start+compSize;
+    }else{pos++}
+  }
+  async function inflateXml(name){
+    const e=entries[name];
+    if(!e)return '';
+    const raw=buf.slice(e.start,e.start+e.size);
+    if(e.method===0)return td.decode(raw);
+    const ds=new DecompressionStream('deflate-raw');
+    return await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();
+  }
+  const sharedNames=Object.keys(entries).filter(n=>n.endsWith('sharedStrings.xml'));
+  const sheetNames=Object.keys(entries).filter(n=>/xl\/worksheets\/sheet1\.xml$/.test(n));
+  if(!sheetNames.length)throw new Error('未找到工作表');
+  let strings=[];
+  if(sharedNames.length){
+    const ss=await inflateXml(sharedNames[0]);
+    strings=(ss.match(/<si>[\s\S]*?<\/si>/g)||[]).map(m=>(m.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join(''));
+  }
+  const sheet=await inflateXml(sheetNames[0]);
+  const stats=[];
+  (sheet.match(/<row[^>]*>[\s\S]*?<\/row>/g)||[]).forEach(row=>{
+    const cells={};
+    (row.match(/<c [^>]*>[\s\S]*?<\/c>|<c [^>]*\/>/g)||[]).forEach(c=>{
+      const ref=(c.match(/r="([A-Z]+)\d+"/)||[])[1];
+      if(!ref)return;
+      const col=ref.replace(/\d+/g,'');
+      let v=(c.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+      const t=(c.match(/t="(\w+)"/)||[])[1];
+      if(v===undefined)return;
+      if(t==='s')v=strings[parseInt(v)]||'';
+      cells[col]=v;
+    });
+    const cat=(cells['A']||'').trim();
+    let num=cells['B']||'';
+    num=parseInt(String(num).replace(/[^\d.-]/g,''));
+    if(cat&&!isNaN(num)&&!/类别|名称/.test(cat))stats.push({c:cat,n:num});
+  });
+  return stats;
+}
+function exportPlatform(){
+  if(READ_ONLY_DEMO){showToast('当前为只读演示版，不能导出替换版网页');return}
+  const _exp=Object.assign({},D,{icons:(APP.icons||{}),deletedIds:[],extraFiles:[],baseId:('exp-'+new Date().toISOString().replace(/[:.]/g,'-'))});
+  const json=JSON.stringify(_exp).replace(/<\//g,'<\\/');
+  let out;
+  const start=PLATFORM_TEMPLATE.indexOf('/*APP_DATA_START*/');
+  const end=PLATFORM_TEMPLATE.indexOf('/*APP_DATA_END*/');
+  if(start<0||end<0){showToast('导出失败：模板标记缺失');return}
+  out=PLATFORM_TEMPLATE.slice(0,start)+'/*APP_DATA_START*/'+json+'/*APP_DATA_END*/'+PLATFORM_TEMPLATE.slice(end+'/*APP_DATA_END*/'.length);
+  const blob=new Blob([out],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='CCC产品可视化管理信息库_'+new Date().toISOString().slice(0,10)+'.html';
+  document.body.appendChild(a);a.click();a.remove();
+  showToast('✅ 已导出更新版网页，请交付IT替换部署，所有人即可看到最新内容');
+}
+function resetPlatform(){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  if(!confirm('确认恢复出厂默认数据？本机所有修改（含上传文件）将被清除。'))return;
+  localStorage.removeItem(DELTA_KEY);
+  D=loadD();renderAll();
+  showToast('↺ 已恢复默认数据');
+}
+
+/* ========== FAQ / misc (V1) ========== */
+function toggleFAQ(el){el.parentElement.classList.toggle('open')}
+function filterFAQ(keyword){
+  const items=document.querySelectorAll('#faqList .faq-item');
+  items.forEach(item=>{
+    const text=item.textContent.toLowerCase();
+    item.style.display=(!keyword||text.includes(keyword.toLowerCase()))?'':'none';
+  });
+}
+function openHelp(){
+  if(!READ_ONLY_DEMO){openAdmin('platform');return;}
+  document.getElementById('folderModalIcon').textContent='❓';
+  document.getElementById('folderModalTitle').textContent='使用帮助';
+  document.getElementById('folderModalBody').innerHTML=
+    '<div style="font-size:13px;line-height:1.9;color:var(--text2)">'
+    +'当前为只读演示版，可浏览、搜索、查看和下载已有资料。'
+    +'<br>新增、编辑、上传、删除和系统维护将在统一身份认证及权限系统上线后开放。'
+    +'</div>';
+  document.getElementById('folderModal').classList.add('open');
+}
+function toggleNote(){
+  const dn=document.getElementById('designNote');
+  dn.classList.toggle('minimized');
+  document.querySelector('.dn-toggle').textContent=dn.classList.contains('minimized')?'展开 ▼':'收起 ▲';
+}
+
+/* ========== certification search (V2: 关联“CCC产品分类”证书数据) ========== */
+/* 证书搜索数据来源：D.files 中带“CCC证书”标签的文件，即“CCC产品分类”各产品详情下的
+   CCC证书/型式报告。每份CCC证书的命名中都含证书编号，搜索时按命名中的编号进行匹配；
+   有效期至/有效性状态自动关联“证书有效性查验”台账（certLedger）回填。 */
+function certSearchPool(){
+  return (D.files||[]).filter(function(f){return f.tags&&f.tags.indexOf('CCC证书')>-1}).map(function(f){
+    var nm=String(f.name||'');
+    var no=(f.certNo&&f.certNo!=='—')?f.certNo:((f.no&&f.no!=='—')?f.no:'');
+    if(!no){var m=nm.match(/20\d{10,}/);no=m?m[0]:''}
+    var cat=f.category||'';
+    if(!cat){for(var i=0;i<(D.products||[]).length;i++){if(f.tags.indexOf(D.products[i].name)>-1){cat=D.products[i].name;break}}}
+    return {id:f.id,name:nm,no:no,cat:cat,isTypeReport:f.tags.indexOf('型式报告')>-1};
+  });
+}
+function certLedgerMap(){
+  var map={};
+  var items=(D.certLedger&&D.certLedger.items)||[];
+  for(var i=0;i<items.length;i++){if(items[i].no)map[String(items[i].no)]=items[i]}
+  return map;
+}
+function certExpiryBadge(item){
+  if(!item)return '<span class="badge badge-blue">未查验</span>';
+  if(item.valid===false)return '<span class="badge badge-red">失效</span>';
+  if(item.expiry){
+    var d=new Date(item.expiry);
+    if(!isNaN(d.getTime())){
+      var sixMo=new Date();sixMo.setMonth(sixMo.getMonth()+6);
+      if(d<sixMo)return '<span class="badge badge-yellow">即将到期</span>';
+      return '<span class="badge badge-green">有效</span>';
+    }
+  }
+  return '<span class="badge badge-green">有效</span>';
+}
+function searchCerts(){
+  var type=document.getElementById('certSearchType').value;
+  var raw=document.getElementById('certSearchInput').value.trim();
+  if(!raw){showToast('请输入搜索关键词');return}
+  var kw=raw.toLowerCase().replace(/\s+/g,'');
+  var ledger=certLedgerMap();
+  var results=certSearchPool().filter(function(c){
+    var noLc=(c.no||'').toLowerCase();
+    var nmCompact=c.name.toLowerCase().replace(/\s+/g,'');
+    var catLc=(c.cat||'').toLowerCase();
+    if(type==='certNo')return (noLc&&noLc.indexOf(kw)>-1)||nmCompact.indexOf(kw)>-1;
+    if(type==='model')return nmCompact.indexOf(kw)>-1;
+    if(type==='name')return nmCompact.indexOf(kw)>-1||catLc.indexOf(kw)>-1;
+    if(type==='code')return (noLc&&noLc.indexOf(kw)>-1)||nmCompact.indexOf(kw)>-1;
+    return (noLc&&noLc.indexOf(kw)>-1)||nmCompact.indexOf(kw)>-1||catLc.indexOf(kw)>-1;
+  });
+  renderCertResults(results,ledger);
+}
+function quickSearchCert(type,kw){
+  document.getElementById('certSearchType').value=type;
+  document.getElementById('certSearchInput').value=kw;
+  searchCerts();
+}
+function renderCertResults(results,ledger){
+  var box=document.getElementById('certSearchResults');
+  var body=document.getElementById('certResultBody');
+  document.getElementById('certResultCount').textContent='找到 '+results.length+' 条结果（来源：CCC产品分类）';
+  body.innerHTML=results.length?results.map(function(r){
+    var li=r.no?(ledger[String(r.no)]||ledger[String(r.no).trim()]):null;
+    var expiry=li&&li.expiry?escHtml(li.expiry):'—';
+    var statusBadge=certExpiryBadge(li);
+    var typeTag=r.isTypeReport?' <span class="badge badge-yellow">型式报告</span>':'';
+    return '<tr><td><strong>'+escHtml(r.no||'—')+'</strong></td><td>'+escHtml(r.name)+typeTag+'</td><td>—</td><td><span class="badge badge-blue">'+escHtml(r.cat||'—')+'</span></td><td>'+expiry+'</td><td>'+statusBadge+'</td><td><a class="link" onclick="viewFile(\''+r.id+'\')">👁 查看</a> | <a class="link" onclick="downloadFile(\''+r.id+'\')">⬇ 下载</a></td></tr>';
+  }).join(''):'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">未找到相关证书，该产品可能不在CCC认证范围内</td></tr>';
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ========== AI chat (V1) ========== */
+function showAIChat(msg){
+  navigateTo('ai');
+  document.getElementById('chatInput').value=msg;
+  setTimeout(()=>sendChat(),300);
+}
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  const body=document.getElementById('chatBody');
+  body.innerHTML+='<div class="chat-msg user">'+escHtml(msg)+'</div>';
+  input.value=''; body.scrollTop=body.scrollHeight;
+  setTimeout(()=>{
+    const result=answerFromInternalSources(msg);
+    body.innerHTML+='<div class="chat-msg bot">'+result.replace(/\n/g,'<br>')+'</div>';
+    body.scrollTop=body.scrollHeight;
+  },300);
+}
+function aiNormalize(s){
+  return String(s||'').toLowerCase().replace(/[\s，。！？、；：：“”‘’（）()【】\[\]《》<>\/\\|·…_-]+/g,'');
+}
+function aiTerms(msg){
+  const raw=String(msg||'').toLowerCase();
+  const terms=[];
+  const add=(x)=>{x=aiNormalize(x);if(x&&x.length>=2&&!terms.includes(x))terms.push(x)};
+  [['目录',['ccc目录','认证目录','目录查询','目录判定','目录查询方法','查目录']],
+   ['证书',['证书查询','证书搜索','证书编号','证书有效性','查证书']],
+   ['标准',['标准查询','标准搜索','产品标准','标准号','适用标准']],
+   ['流程',['认证流程','认证怎么办','申请认证','续证','工厂审查']],
+   ['产品',['产品分类','获证型号','型号数量','有哪些产品']],
+   ['faq',['常见问题','FAQ','怎么操作','如何使用']]].forEach(pair=>{
+     if(pair[1].some(k=>raw.includes(k))) pair[1].forEach(add);
+   });
+  raw.replace(/[A-Za-z0-9一-龥]{2,}/g,m=>{add(m);return m});
+  return terms;
+}
+function aiScore(text,terms){
+  const hay=aiNormalize(text); let score=0;
+  terms.forEach(t=>{if(hay.includes(t))score+=t.length>=4?3:2});
+  return score;
+}
+function aiOfficialLinks(){
+  return '• CNCA强制性产品认证官网：<a href="https://www.cnca.gov.cn/" target="_blank">cnca.gov.cn</a>\n• 威凯官网证书查询：<a href="https://www.cvc.org.cn/" target="_blank">cvc.org.cn</a>\n• CQC官网：<a href="https://www.cqc.com.cn/" target="_blank">cqc.com.cn</a>\n• 认证认可公共服务平台：<a href="https://cx.cnca.cn/" target="_blank">cx.cnca.cn</a>';
+}
+function answerFromInternalSources(msg){
+  const raw=String(msg||''), q=aiNormalize(raw), terms=aiTerms(raw), hits=[];
+  const add=(h,score)=>{if(score>0)hits.push(Object.assign({score:score},h))};
+  const is=(arr)=>arr.some(k=>raw.toLowerCase().includes(k));
+  const dir=is(['目录','界定','是否需要ccc','需不需要ccc','认证范围']);
+  const cert=is(['证书','续证','有效性','获证']);
+  const std=is(['标准','标准号','检测依据']);
+  const flow=is(['流程','工厂审查','申请认证','怎么认证']);
+
+  // 平台功能指引是内部知识的一部分，先回答“怎么查、去哪里查”。
+  if(dir)add({type:'平台操作指引',name:'CCC认证目录查询',source:'系统页面：标准专栏→CCC认证目录',guide:'进入左侧“标准专栏→CCC认证目录”，打开目录文件后使用浏览器查找（Ctrl+F）输入产品名称、标准号或关键词；再结合目录条目和《界定表》确认产品类别。'},10);
+  if(cert)add({type:'平台操作指引',name:'证书搜索与有效性查验',source:'系统页面：认证管理→证书搜索 / 证书有效性查验',guide:'进入“认证管理→证书搜索”，输入证书编号、产品型号或产品名称；需要核验有效性时查看“证书有效性查验”报告，并以威凯或官方平台结果复核。'},9);
+  if(std)add({type:'平台操作指引',name:'产品标准文件检索',source:'系统页面：标准专栏→标准搜索 / 产品标准文件',guide:'进入“标准专栏→标准搜索”按标准号、产品名称或关键词检索；打开命中文件查看标准原文、适用范围和试验条款。'},9);
+  if(flow)add({type:'平台操作指引',name:'CCC认证流程与工厂审查',source:'系统页面：标准专栏→认证流程',guide:'进入“标准专栏→认证流程”查看申请、产品一致性、型式试验、工厂审查及证书维护相关资料。具体要求以对应实施规则和认证机构通知为准。'},8);
+
+  (D.faqItems||[]).forEach((it,i)=>{
+    const score=aiScore((it.q||'')+' '+(it.a||''),terms)+(q&&aiNormalize(it.q||'').includes(q)?8:0);
+    add({type:'常见问题',name:it.q,source:'系统FAQ',guide:it.a},score+2);
+  });
+  (D.files||[]).forEach(f=>{
+    const label=[f.name,f.no,(f.tags||[]).join(' '),folderName(f.folder)].join(' ');
+    let score=aiScore(label,terms);
+    if(dir&&/目录|界定|认证/.test(label))score+=6;
+    if(cert&&/证书|台账|查验/.test(label))score+=6;
+    if(std&&/标准/.test(label))score+=5;
+    if(flow&&/流程|工厂|实施规则/.test(label))score+=5;
+    if(score>0)add({type:'文件资料',name:f.name+'.'+f.ext,source:'系统文件资料库'+(f.no?'（'+f.no+'）':''),id:f.id},score);
+  });
+  (D.docText&&Object.keys(D.docText)||[]).forEach(fid=>{
+    const f=fileById(fid), pages=D.docText[fid]||[];
+    pages.forEach((pageText,pi)=>{
+      const snippet=String(pageText||'').slice(0,1800), score=aiScore(snippet,terms)+(dir&&/目录|界定/.test(snippet)?4:0);
+      if(score>=3)add({type:'文件正文',name:(f?f.name:fid)+' 第'+(pi+1)+'页',source:'系统内嵌文件正文',id:fid,page:pi+1,snippet:snippet.slice(0,220)},score);
+    });
+  });
+  (D.products||[]).forEach(p=>{
+    const label=[p.name,p.desc,'型号'+auditedModelCount(p),'证书'+p.certCount].join(' '),score=aiScore(label,terms);
+    if(score>0)add({type:'CCC产品分类',name:p.name,source:'系统内嵌CCC产品分类',id:p.id,guide:'可在“认证管理→产品分类”查看该类别的获证型号、证书和标准统计。'},score);
+  });
+  const cl=D.certLedger||{};
+  (cl.items||[]).forEach(x=>{const score=aiScore([x.product,x.no,x.factory,x.supplier].join(' '),terms);if(score>0)add({type:'证书查验台账',name:x.no||'—',source:'威凯证书有效性查验台账',guide:x.product||''},score+2)});
+  const led2=typeof CERT_LEDGER2!=='undefined'?CERT_LEDGER2:{};
+  (led2.items||[]).forEach(x=>{const score=aiScore([x.product,x.no,x.factory,x.agency].join(' '),terms);if(score>0)add({type:'CCC证书总台账',name:x.no||'—',source:'系统内嵌日丰CCC证书总台账',guide:(x.product||'')+' / '+(x.factory||'')},score+1)});
+
+  const seen=new Set(), uniq=[];
+  hits.sort((a,b)=>b.score-a.score).forEach(h=>{const k=h.type+'|'+h.name+'|'+h.source;if(!seen.has(k)){seen.add(k);uniq.push(h)}});
+  if(!uniq.length)return '【暂无参考结果】\n\n平台内部资料暂未检索到与“'+escHtml(raw)+'”相关的内容。\n\n建议通过以下官方入口进一步查询：\n'+aiOfficialLinks()+'\n\n⚠️ AI生成内容仅供参考，请以官方原文和认证机构实际结果为准。';
+  let ans='根据您的问题，平台内部检索到以下参考答案/操作指引：\n';
+  uniq.slice(0,6).forEach((h,i)=>{
+    ans+='\n'+(i+1)+'. 【'+h.type+'】'+escHtml(h.name)+'\n   来源：'+escHtml(h.source);
+    if(h.guide)ans+='\n   指引：'+escHtml(h.guide);
+    if(h.page)ans+='（第'+h.page+'页）';
+    if(h.id)ans+='\n   打开资料：<button class="mini-btn" onclick="viewFile(\''+h.id+'\')">查看文件</button>';
+  });
+  ans+='\n\n⚠️ 答案由AI生成，仅供参考，需核实。涉及认证范围、证书有效性和标准条款时，请打开上述来源原文确认。';
+  return ans;
+}
+
+/* ========== V7: 证书有效性查验（威凯CCC证书台账，每月5日/20日自动查验） ========== */
+function p2(n){return (n<10?'0':'')+n}
+function cnDate(iso){
+  const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(iso||''));
+  if(!m)return String(iso||'');
+  return m[1]+'年'+parseInt(m[2])+'月'+parseInt(m[3])+'日';
+}
+function certNextCheckDate(){
+  const cl=D.certLedger||{};
+  const sch=((cl.schedule&&cl.schedule.length)?cl.schedule:[5,20]).slice().sort((a,b)=>a-b);
+  const now=new Date();
+  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  for(let i=0;i<sch.length;i++){
+    if(d<sch[i]){const t=new Date(y,m,sch[i]);return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())}
+  }
+  const t=new Date(y,m+1,sch[0]);
+  return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());
+}
+function certItemValid(x){
+  if(x.valid===false)return false;
+  if(x.expiry&&String(x.expiry).length>=8){
+    const t=new Date(String(x.expiry).replace(/\//g,'-')+'T23:59:59');
+    if(!isNaN(t.getTime())&&t<new Date())return false;
+  }
+  return true;
+}
+function buildCertReport(dateIso){
+  const cl=D.certLedger||{};
+  const items=(cl.items||[]).filter(x=>x.no&&String(x.no).trim()).map((x,i)=>{
+    const ok=certItemValid(x);
+    return {seq:x.seq||(i+1),no:String(x.no).trim(),cat:x.cat||'',product:x.product||'',supplier:x.supplier||'',
+      factory:x.factory||'',agency:x.agency||cl.agency||'',issueDate:x.issueDate||'',expiry:x.expiry||'',
+      result:ok?'有效':'失效'};
+  });
+  const invalidNos=items.filter(it=>it.result==='失效').map(it=>it.no);
+  const allValid=invalidNos.length===0;
+  const dateCn=cnDate(dateIso);
+  const summary=allValid?('经'+dateCn+'查验，威凯CCC证书全部有效'):('经'+dateCn+'查验，编号为 '+invalidNos.join('、')+' 的证书已失效');
+  return {date:dateIso,dateCn:dateCn,agency:(cl.agency||'威凯认证检测有限公司'),site:(cl.site||'http://www.cvc.org.cn'),
+    total:items.length,validCount:items.length-invalidNos.length,invalidCount:invalidNos.length,invalidNos:invalidNos,
+    allValid:allValid,summary:summary,items:items};
+}
+function runCertValidation(silent){
+  if(READ_ONLY_DEMO){if(!silent)showToast('当前为只读演示版，不能生成或更新查验报告');return}
+  if(!D.certLedger||!D.certLedger.items||!D.certLedger.items.length){showToast('请先在“证书台账”中维护证书编号');return}
+  const today=new Date().toISOString().slice(0,10);
+  const rep=buildCertReport(today);
+  D.certLedger.items.forEach((x,i)=>{ if(rep.items[i])x.valid=(rep.items[i].result==='有效'); x.lastCheck=today; });
+  if(!D.certLedger.reports)D.certLedger.reports=[];
+  D.certLedger.reports.unshift(rep);
+  if(D.certLedger.reports.length>24)D.certLedger.reports=D.certLedger.reports.slice(0,24);
+  D.certLedger.lastCheck=today;
+  D.certLedger.nextCheck=certNextCheckDate();
+  D.certLedger.updatedAt=today;
+  saveDelta();renderCertValidation();
+  if(!silent)showToast('🔄 已完成CCC证书有效性查验：'+rep.summary);
+}
+function autoCheckCertLedger(){
+  if(READ_ONLY_DEMO)return;
+  const cl=D.certLedger;
+  if(!cl||!cl.items||!cl.items.length)return;
+  const today=new Date().toISOString().slice(0,10);
+  if(!cl.reports||!cl.reports.length){
+    runCertValidation(true);
+    showToast('🔄 已按《威凯证书台账》自动生成CCC证书有效性查验报告');
+    return;
+  }
+  if(!cl.nextCheck){cl.nextCheck=certNextCheckDate();saveDelta();return}
+  if(today>=cl.nextCheck){
+    runCertValidation(true);
+    showToast('🔄 已按“每月 '+((cl.schedule||[5,20]).join(' 日、'))+' 日”计划自动完成CCC证书有效性查验');
+  }
+}
+function renderCertValidation(){
+  const box=document.getElementById('certValidationBox');
+  if(!box)return;
+  const cl=D.certLedger||{items:[],reports:[]};
+  const reports=cl.reports||[];
+  const latest=reports[0];
+  const items=(cl.items||[]).filter(x=>x.no&&String(x.no).trim());
+  if(!items.length){box.innerHTML='<div class="empty-tip">暂无证书台账，请点击“维护台账”导入证书编号</div>';return}
+  let html='';
+  if(latest){
+    const ok=latest.allValid;
+    html+='<div style="padding:12px 14px;border-radius:10px;border:1px solid '+(ok?'#A7F3D0':'#FECACA')+';background:'+(ok?'linear-gradient(135deg,#ECFDF5,#F0FDF4)':'linear-gradient(135deg,#FEF2F2,#FFF1F2)')+';display:flex;gap:10px;align-items:flex-start">'
+      +'<div style="font-size:22px;line-height:1.15">'+(ok?'✅':'⚠️')+'</div>'
+      +'<div style="flex:1;min-width:0">'
+      +'<div style="font-size:13.5px;font-weight:700;color:'+(ok?'#047857':'#B91C1C')+';line-height:1.6">'+escHtml(latest.summary)+'</div>'
+      +'<div style="font-size:11px;color:var(--text3);margin-top:5px;line-height:1.7">查验日期 '+escHtml(latest.dateCn||latest.date)
+      +' · 发证机构 '+escHtml(latest.agency||'')+' · 共查验 '+latest.total+' 本（有效 '+latest.validCount+' / 失效 '+latest.invalidCount+'）</div>'
+      +'</div></div>';
+  }else{
+    html+='<div class="empty-tip">尚未生成查验报告，点击“🔄 立即查验”生成</div>';
+  }
+  html+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;font-size:11px;color:var(--text2)">'
+    +'<span class="badge badge-blue">台账证书 '+items.length+' 本</span>'
+    +'<span class="badge badge-purple">自动查验：每月 '+((cl.schedule||[5,20]).join(' 日、'))+' 日</span>'
+    +'<span class="badge badge-yellow">下次自动查验 '+(cl.nextCheck||certNextCheckDate())+'</span>'
+    +'<a class="link" onclick="window.open(\''+(cl.site||'http://www.cvc.org.cn')+'\',\'_blank\')">🌐 威凯官网证书查询</a></div>';
+  html+='<div style="max-height:224px;overflow-y:auto;padding-right:4px">'
+    +'<table class="data-table"><thead><tr><th>证书编号</th><th>产品名称</th><th>生产企业</th><th>有效期至</th><th style="width:82px">查验结果</th></tr></thead><tbody>'
+    +items.map(x=>{
+      const ok=certItemValid(x);
+      return '<tr><td><strong>'+escHtml(String(x.no))+'</strong></td><td>'+escHtml(x.product||'')+'</td>'
+        +'<td>'+escHtml(x.factory||x.supplier||'')+'</td><td>'+escHtml(x.expiry||'')+'</td>'
+        +'<td>'+(ok?'<span class="badge badge-green">有效</span>':'<span class="badge badge-red">失效</span>')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  html+='<div style="margin-top:12px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">📄 查验报告（共 '+reports.length+' 份，有效/失效均生成报告）</div>';
+  html+=reports.length?reports.slice(0,4).map((r,ri)=>
+      '<div class="list-item" style="cursor:default">'
+      +'<div class="li-icon">'+(r.allValid?'✅':'⚠️')+'</div>'
+      +'<div class="li-content"><div class="li-title">'+escHtml(r.dateCn||r.date)+' 查验报告</div>'
+      +'<div class="li-meta">'+escHtml(r.summary)+'</div></div>'
+      +'<div class="tf-actions" style="flex-shrink:0"><button class="mini-btn primary" onclick="viewCertReport('+ri+')">👁 查看</button>'
+      +'<button class="mini-btn" onclick="downloadCertReport('+ri+')">⬇ 下载</button>'
+      +'<button class="mini-btn danger admin-only" onclick="deleteCertReport('+ri+')">🗑 删除</button></div></div>').join('')
+    :'<div class="empty-tip">暂无查验报告</div>';
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+function deleteCertReport(idx){
+  if(!isAdmin()){showToast('请先进入管理员模式');return}
+  if(!confirm('确认删除该查验报告？'))return;
+  const cl=D.certLedger||{items:[],reports:[]};
+  if(!cl.reports||idx<0||idx>=cl.reports.length)return;
+  cl.reports.splice(idx,1);
+  saveDelta();
+  renderCertValidation();
+  showToast('✅ 已删除查验报告');
+}
+function viewCertReport(ri){
+  const r=((D.certLedger||{}).reports||[])[ri];
+  if(!r)return;
+  document.getElementById('folderModalIcon').textContent='📄';
+  document.getElementById('folderModalTitle').textContent='证书有效性查验报告 · '+(r.dateCn||r.date);
+  document.getElementById('folderModalBody').innerHTML=
+    '<div style="font-size:13px;line-height:2;background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:14px">'
+    +'<div><strong>查验日期：</strong>'+escHtml(r.dateCn||r.date)+'</div>'
+    +'<div><strong>查验机构：</strong>'+escHtml(r.agency||'')+'</div>'
+    +'<div><strong>查验官网：</strong>'+escHtml(r.site||'')+'（证书报告查询 - CCC证书查询）</div>'
+    +'<div><strong>查验范围：</strong>共 '+r.total+' 本CCC证书（有效 '+r.validCount+' / 失效 '+r.invalidCount+'）</div>'
+    +'<div><strong>查验结论：</strong>'+escHtml(r.summary)+'</div></div>'
+    +'<table class="data-table"><thead><tr><th style="width:50px">序号</th><th>被查验的证书编号</th><th>产品名称</th><th>生产企业</th><th>发证机构</th><th style="width:100px">发证日期</th><th style="width:100px">有效期至</th><th style="width:82px">查验结果</th></tr></thead><tbody>'
+    +r.items.map(it=>'<tr><td>'+(it.seq||'')+'</td><td><strong>'+escHtml(it.no)+'</strong></td><td>'+escHtml(it.product||'')+'</td>'
+      +'<td>'+escHtml(it.factory||'')+'</td><td>'+escHtml(it.agency||'')+'</td><td>'+escHtml(it.issueDate||'')+'</td>'
+      +'<td>'+escHtml(it.expiry||'')+'</td><td>'+(it.result==='有效'?'<span class="badge badge-green">有效</span>':'<span class="badge badge-red">失效</span>')+'</td></tr>').join('')
+    +'</tbody></table>'
+    +'<div style="margin-top:14px;text-align:right"><button class="mini-btn primary" onclick="downloadCertReport('+ri+')">⬇ 下载该查验报告</button></div>';
+  document.getElementById('folderModal').classList.add('open');
+}
+function downloadCertReport(ri){
+  const r=((D.certLedger||{}).reports||[])[ri];
+  if(!r)return;
+  const rows=[['证书有效性查验报告'],['查验日期',r.dateCn||r.date],['查验机构',r.agency||''],['查验官网',r.site||''],
+    ['查验结论',r.summary],[],
+    ['序号','被查验的证书编号','产品名称','生产企业','发证机构','发证日期','有效期至','查验结果']];
+  (r.items||[]).forEach(it=>rows.push([it.seq,it.no,it.product,it.factory,it.agency,it.issueDate,it.expiry,it.result]));
+  const csv='\ufeff'+rows.map(a=>a.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='证书有效性查验报告_'+(r.date||'')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  showToast('⬇ 查验报告已下载');
+}
+function saveCertLedger(){
+  const cl=D.certLedger;if(!cl)return;
+  const ag=document.getElementById('certLedgerAgency'),st=document.getElementById('certLedgerSite'),
+        sc=document.getElementById('certLedgerSchedule'),nx=document.getElementById('certLedgerNext');
+  if(ag)cl.agency=ag.value.trim()||'威凯认证检测有限公司';
+  if(st)cl.site=st.value.trim()||'http://www.cvc.org.cn';
+  if(sc){
+    const arr=String(sc.value||'').split(/[、,，\/\s]+/).map(x=>parseInt(x)).filter(x=>x>=1&&x<=31);
+    cl.schedule=arr.length?arr:[5,20];
+  }
+  if(nx&&nx.value)cl.nextCheck=nx.value;else cl.nextCheck=certNextCheckDate();
+  cl.updatedAt=new Date().toISOString().slice(0,10);
+  (cl.items||[]).forEach(x=>{x.agency=cl.agency});
+  saveDelta();refreshAllViews();renderAdminPane('certLedger');
+  showToast('✅ 证书台账已保存，首页“证书有效性查验”已更新');
+}
+function xlsDate(v){
+  if(v===undefined||v===null||v==='')return '';
+  const s=String(v).trim();
+  if(/^\d{5}$/.test(s)){
+    const d=new Date(Date.UTC(1899,11,30)+parseInt(s)*86400000);
+    return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate());
+  }
+  const m=/^(\d{4})[-\/年.](\d{1,2})[-\/月.](\d{1,2})/.exec(s);
+  if(m)return m[1]+'-'+p2(parseInt(m[2]))+'-'+p2(parseInt(m[3]));
+  return s;
+}
+async function parseCertLedgerXlsx(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const td=new TextDecoder();
+  const entries={};
+  let pos=0;
+  while(pos<buf.length-4){
+    if(buf[pos]===0x50&&buf[pos+1]===0x4b&&buf[pos+2]===0x03&&buf[pos+3]===0x04){
+      const dv=new DataView(buf.buffer,pos);
+      const method=dv.getUint16(8,true);
+      let compSize=dv.getUint32(18,true);
+      const nameLen=dv.getUint16(26,true);
+      const extraLen=dv.getUint16(28,true);
+      const name=td.decode(buf.slice(pos+30,pos+30+nameLen));
+      const start=pos+30+nameLen+extraLen;
+      if(compSize===0){
+        let q=start;
+        while(q<buf.length-4&&!(buf[q]===0x50&&buf[q+1]===0x4b&&(buf[q+2]===0x03||buf[q+2]===0x01||buf[q+2]===0x05)))q++;
+        compSize=q-start;
+      }
+      if(!entries[name])entries[name]={method:method,start:start,size:compSize};
+      pos=start+compSize;
+    }else{pos++}
+  }
+  async function inflate(name){
+    const e=entries[name];
+    if(!e)return '';
+    const raw=buf.slice(e.start,e.start+e.size);
+    if(e.method===0)return td.decode(raw);
+    const ds=new DecompressionStream('deflate-raw');
+    return await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();
+  }
+  const sharedNames=Object.keys(entries).filter(n=>n.endsWith('sharedStrings.xml'));
+  const sheetNames=Object.keys(entries).filter(n=>/xl\/worksheets\/sheet1\.xml$/.test(n));
+  if(!sheetNames.length)throw new Error('未找到工作表');
+  let strings=[];
+  if(sharedNames.length){
+    const ss=await inflate(sharedNames[0]);
+    strings=(ss.match(/<si>[\s\S]*?<\/si>/g)||[]).map(m=>(m.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join(''));
+  }
+  const sheet=await inflate(sheetNames[0]);
+  const rows=[];
+  (sheet.match(/<row[^>]*>[\s\S]*?<\/row>/g)||[]).forEach(row=>{
+    const cells={};
+    (row.match(/<c [^>]*>[\s\S]*?<\/c>|<c [^>]*\/>/g)||[]).forEach(c=>{
+      const ref=(c.match(/r="([A-Z]+)\d+"/)||[])[1];
+      if(!ref)return;
+      let v=(c.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+      const t=(c.match(/t="(\w+)"/)||[])[1];
+      if(v===undefined)return;
+      if(t==='s')v=strings[parseInt(v)]||'';
+      cells[ref]=v;
+    });
+    rows.push(cells);
+  });
+  const colLetters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  function headerMap(row){
+    const map={};
+    colLetters.forEach(function(L){
+      const v=String(row[L]==null?'':row[L]);
+      if(!v)return;
+      map[v.replace(/\s+/g,'')]=L;
+    });
+    return map;
+  }
+  function pickCol(map,names,fallback){
+    for(let i=0;i<names.length;i++){
+      const k=names[i];
+      if(map[k])return map[k];
+      const keys=Object.keys(map);
+      for(let j=0;j<keys.length;j++){if(keys[j].indexOf(k)>=0)return map[keys[j]]}
+    }
+    return fallback;
+  }
+  let hm=null,startRow=0;
+  for(let r=0;r<Math.min(rows.length,8);r++){
+    const m=headerMap(rows[r]);
+    const keys=Object.keys(m);
+    const hasNo=keys.some(function(k){return k.indexOf('证书编号')>=0||k.indexOf('证书号')>=0});
+    const hasDate=keys.some(function(k){return k.indexOf('发证日期')>=0||k.indexOf('有效期')>=0});
+    if(hasNo||hasDate){hm=m;startRow=r+1;break;}
+  }
+  const items=[];
+  if(hm){
+    const cSeq=pickCol(hm,['序号'],'A');
+    const cNo=pickCol(hm,['证书编号','证书号'],null);
+    const cProd=pickCol(hm,['产品名称','外协产品名称'],null);
+    const cSup=pickCol(hm,['供应商','生产企业'],null);
+    const cPro=pickCol(hm,['委托人','生产者'],null);
+    const cIss=pickCol(hm,['发证日期'],null);
+    const cExp=pickCol(hm,['证书有效期至','有效期至'],null);
+    const cAg=pickCol(hm,['发证机构'],null);
+    for(let r=startRow;r<rows.length;r++){
+      const cells=rows[r];
+      const no=cNo?String(cells[cNo]||'').trim().replace(/\s+/g,''):'';
+      if(!/^\d{10,}$/.test(no))continue;
+      const sup=cSup?String(cells[cSup]||'').trim():'';
+      items.push({seq:String((cSeq?cells[cSeq]:'')||(items.length+1)).trim(),
+        cat:'',product:cProd?String(cells[cProd]||'').trim():'',
+        supplier:sup,
+        producer:cPro?String(cells[cPro]||'').trim():'',
+        factory:sup,
+        no:no,
+        issueDate:xlsDate(cIss?cells[cIss]:''),
+        expiry:xlsDate(cExp?cells[cExp]:''),
+        agency:(cAg?String(cells[cAg]||'').trim():'')||'威凯认证检测有限公司',
+        valid:true,lastCheck:new Date().toISOString().slice(0,10)});
+    }
+  }
+  if(!items.length){
+    // 兼容旧版固定列位置（A序号 / B产品 / C供应商 / D委托人 / E生产企业 / F证书编号 / G发证日期 / H有效期至 / I发证机构）
+    rows.forEach(cells=>{
+      const no=String(cells['F']||'').trim();
+      if(!/^\d{10,}$/.test(no))return;
+      items.push({seq:String(cells['A']||'').trim(),product:String(cells['B']||'').trim(),
+        supplier:String(cells['C']||'').trim(),producer:String(cells['D']||'').trim(),
+        factory:String(cells['E']||'').trim(),no:no,
+        issueDate:xlsDate(cells['G']),expiry:xlsDate(cells['H']),
+        agency:String(cells['I']||'').trim()||'威凯认证检测有限公司',valid:true,lastCheck:new Date().toISOString().slice(0,10)});
+    });
+  }
+  items.forEach(function(x,i){x.seq=String(i+1)});
+  return items;
+}
+function parseCertLedgerCsv(text){
+  const lines=String(text||'').split(/\r?\n/).filter(function(l){return l.trim()});
+  if(!lines.length)return [];
+  const head=lines[0].split(',').map(function(s){return s.replace(/^"|"$/g,'').replace(/\s+/g,'')});
+  const find=function(){
+    for(let a=0;a<arguments.length;a++){
+      const k=arguments[a];
+      for(let j=0;j<head.length;j++){if(head[j].indexOf(k)>=0)return j}
+    }
+    return -1;
+  };
+  const iNo=find('证书编号','证书号'),iProd=find('产品名称'),iSup=find('供应商','生产企业'),
+        iPro=find('委托人'),iIss=find('发证日期'),iExp=find('有效期'),iAg=find('发证机构');
+  const out=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(',').map(function(s){return s.replace(/^"|"$/g,'').trim()});
+    const no=iNo>=0?String(c[iNo]||'').replace(/\s+/g,''):'';
+    if(!/^\d{10,}$/.test(no))continue;
+    out.push({seq:String(out.length+1),cat:'',product:iProd>=0?c[iProd]:'',
+      supplier:iSup>=0?c[iSup]:'',producer:iPro>=0?c[iPro]:'',factory:iSup>=0?c[iSup]:'',
+      no:no,issueDate:xlsDate(iIss>=0?c[iIss]:''),expiry:xlsDate(iExp>=0?c[iExp]:''),
+      agency:(iAg>=0?c[iAg]:'')||'威凯认证检测有限公司',valid:true,lastCheck:new Date().toISOString().slice(0,10)});
+  }
+  return out;
+}
+function importCertLedgerFile(input){
+  const file=input.files&&input.files[0];if(!file){input.value='';return}
+  const isCsv=/\.csv$/i.test(file.name);
+  (async()=>{
+    try{
+      const items=isCsv?parseCertLedgerCsv(await file.text()):(await parseCertLedgerXlsx(file));
+      if(!items.length){showToast('未识别到证书数据，请确认表格中包含“证书编号”列');input.value='';return}
+      if(!D.certLedger)D.certLedger={};
+      D.certLedger.items=items.map(function(x,i){x.seq=String(i+1);return x});
+      D.certLedger.version='V8';
+      D.certLedger.name='CCC产品证书台账-威凯';
+      if(items[0].agency)D.certLedger.agency=items[0].agency;
+      D.certLedger.updatedAt=new Date().toISOString().slice(0,10);
+      D.certLedger.nextCheck=certNextCheckDate();
+      logUpdate({name:'威凯证书台账（'+items.length+' 条证书记录）',label:'证书有效性查验台账',uploader:'质管中心',size:fmtSize(Math.round(file.size/1024))});
+      saveDelta();D=loadD();renderAdminPane('certLedger');renderCertValidation();
+      showToast('✅ 已导入 '+items.length+' 条证书台账记录，请点击“立即查验”生成查验报告');
+    }catch(e){showToast('导入失败：'+(e&&e.message?e.message:e))}
+    input.value='';
+  })();
+}
+
+/* ========== init ========== */
+function purgeExpiredNewProgress(){
+  const rows=D.newProgress||[];
+  const now=new Date();
+  const keep=[];let removed=0;
+  rows.forEach(function(r){
+    if(npStatus(r)!=='已完成'){keep.push(r);return}
+    const base=r.doneDate||r.applyDate||r.eta;
+    const d=new Date(String(base||'').replace(/\//g,'-'));
+    if(!base||isNaN(d.getTime())){r.doneDate=r.doneDate||now.toISOString().slice(0,10);keep.push(r);return}
+    if(Math.floor((now-d)/86400000)>30){removed++}else keep.push(r);
+  });
+  if(removed){D.newProgress=keep;saveDelta()}
+  return removed;
+}
+function renderAll(){
+  purgeExpiredNewProgress();
+  renderKPI();renderCertStats();renderLawFiles();renderAlerts();renderProgress();
+  renderFolders();renderFlowDocs();renderHotSearch();renderCatalogBrowse();
+  renderProductCards();
+  renderFAQ();
+  autoCheckCertLedger();renderCertValidation();
+  renderUpdateBadge();
+}
+window.addEventListener('load',function(){
+  renderAll();
+  Chart.defaults.font.family='"Microsoft YaHei","PingFang SC",sans-serif';
+  Chart.defaults.font.size=12;
+  Chart.defaults.color='#6B7280';
+  // re-render pie with chart defaults applied
+  renderCertStats();
+  // certification stats charts (V1 static)
+  const ctx3=document.getElementById('chartCertType');
+  if(ctx3){
+    new Chart(ctx3,{type:'pie',data:{labels:['安装盒(2份)','配电箱(5份)','燃气管(3份)'],datasets:[{data:[2,5,3],backgroundColor:['#3B82F6','#10B981','#F59E0B'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{padding:10,font:{size:11}}}}}});
+  }
+  const ctx4=document.getElementById('chartModelType');
+  if(ctx4){
+    new Chart(ctx4,{type:'bar',data:{labels:['安装盒','配电箱','燃气管'],datasets:[{data:[200,20,30],backgroundColor:['#3B82F6','#10B981','#F59E0B'],borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:'#F3F4F6'}}}}});
+  }
+});
+document.getElementById('globalSearch').addEventListener('keypress',function(e){
+  if(e.key==='Enter')globalSearch();
+});
+</script>
