@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ccc.management.identity.audit.JdbcAuditEventRecorder;
 import com.ccc.management.identity.audit.InMemoryAuditEventRecorder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("prod")
+@ActiveProfiles({"prod", "mysql"})
 class ProductionIdentityIsolationTest {
 
     @Autowired
@@ -49,6 +50,12 @@ class ProductionIdentityIsolationTest {
         assertThat(applicationContext.getBeanNamesForType(CurrentAccountService.class)).isEmpty();
         assertThat(applicationContext.getBeanNamesForType(CurrentAccountController.class)).isEmpty();
         assertThat(applicationContext.getBeanNamesForType(AuthorizationService.class)).isEmpty();
+        assertThat(applicationContext.getBeanNamesForType(JdbcAccountRepository.class))
+                .hasSize(1);
+        assertThat(applicationContext.getBeanNamesForType(JdbcBusinessEditorAppointmentRepository.class))
+                .hasSize(1);
+        assertThat(applicationContext.getBeanNamesForType(JdbcAuditEventRecorder.class))
+                .hasSize(1);
     }
 
     @Test

@@ -1,6 +1,6 @@
 # CCC 正式系统工程骨架
 
-> 当前状态：第 6 步身份、组织与权限底座的非生产实现已完成主要能力。可以构建、测试和验证服务端权限判断，但尚未接入真实 SSO、MySQL、文件服务或企业微信，也不具备生产准入条件。
+> 当前状态：第 6 步身份、组织与权限底座已完成非生产权限能力及 MySQL 持久化适配。可以构建、测试和验证服务端权限判断、数据库事务与审计落库，但尚未接入正式 SSO、文件服务或企业微信，也不具备生产准入条件。
 
 ## 技术基线
 
@@ -10,6 +10,7 @@
 | 后端 | Java 21、Spring Boot 3.5 |
 | API | `/api/v1`，提供系统状态、当前身份、权限判断和业务编辑添加接口 |
 | 部署 | 单镜像，同一服务提供前端静态资源和 API |
+| 数据库 | MySQL，Spring JDBC、连接池和 Flyway 迁移 |
 | 生产保护 | 默认拒绝未明确放行的请求；生产环境禁用测试身份和非生产权限适配器 |
 
 ## 本地要求
@@ -18,13 +19,14 @@
 - Maven 3.9 或更高版本
 - Node.js 24
 - npm 11
+- MySQL 8.x，仅在验证数据库配置和迁移时需要
 - Docker，仅在验证容器镜像时需要
 
 ## 后端
 
 ```bash
 cd system/backend
-mvn test
+mvn verify
 mvn spring-boot:run
 ```
 
@@ -36,6 +38,42 @@ mvn spring-boot:run
 - `GET /api/v1/system/status`
 
 其他接口默认要求认证。正式 SSO 接入前不存在可绕过身份的业务接口。身份和权限测试账号只存在于自动化测试配置，不会随主程序配置启动。
+
+## MySQL 与数据库迁移
+
+生产配置组已设置为 `prod -> mysql`，因此启动 `prod` 时会同时激活 `mysql`，不会回退到内存仓储。也可以单独激活 `mysql`，用于脱敏集成环境验证。
+
+以下变量必须由猪齿鱼或其他受控运行环境注入，不得写入仓库、镜像或构建日志：
+
+| 环境变量 | 必填 | 说明 |
+|---|---|---|
+| `APP_DB_URL` | 是 | MySQL JDBC 地址，必须包含目标数据库名 |
+| `APP_DB_USERNAME` | 是 | 仅具备本应用所需权限的数据库账号 |
+| `APP_DB_PASSWORD` | 是 | 由部署平台密钥机制注入 |
+| `APP_DB_POOL_MAX_SIZE` | 否 | 连接池最大连接数，默认 `10` |
+| `APP_DB_POOL_MIN_IDLE` | 否 | 连接池最小空闲连接数，默认 `2` |
+| `APP_DB_CONNECTION_TIMEOUT_MS` | 否 | 获取连接超时，默认 `10000` 毫秒 |
+| `APP_DB_VALIDATION_TIMEOUT_MS` | 否 | 连接校验超时，默认 `5000` 毫秒 |
+
+脱敏本地示例：
+
+```bash
+export APP_DB_URL='jdbc:mysql://127.0.0.1:3306/ccc_management?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC'
+export APP_DB_USERNAME='ccc_app'
+export APP_DB_PASSWORD='由本地密钥工具注入'
+cd system/backend
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+```
+
+应用启动时由 Flyway 自动执行版本化迁移，初始脚本为：
+
+- `src/main/resources/db/migration/V1__create_identity_and_authorization_tables.sql`
+
+Flyway 会创建账号、授权、数据范围、显式拒绝动作、业务编辑审批和审计表，但不会自动创建真实账号或授予五名质量体系人员的权限。真实账号初始化必须由正式 SSO/IT 对接方案和数据迁移方案单独完成。
+
+数据库时间按 UTC 写入：Java 层将 `Instant` 显式转换为 UTC 的 `LocalDateTime` 后写入 `DATETIME(6)`，读取时按 UTC 还原。部署时应保持应用、数据库和监控使用统一时间基准，并确认 MySQL 会话时区不影响迁移及运维脚本。
+
+当前自动测试使用 H2 的 MySQL 兼容模式，只证明 JDBC 映射、约束和事务逻辑可运行，不能替代真实 MySQL 版本的迁移演练、账号授权验证、并发验证、备份恢复和回滚验证。
 
 ## 身份与权限
 
@@ -61,9 +99,10 @@ mvn spring-boot:run
 
 当前限制：
 
-- 账号、授权、审批记录和审计事件均为非生产内存实现，重启后丢失，不能用于正式数据。
+- MySQL 适配器的测试覆盖使用 H2 兼容模式；尚未在真实 MySQL 实例上完成迁移、并发和恢复验收。
+- 正式 SSO 未接入前，生产环境虽然会初始化 MySQL 仓储，但不注册当前身份、授权判断和业务管理接口，无法完成真实登录与业务操作。
 - 正式公司 SSO 尚未接入，生产环境目前没有可用的登录身份来源。
-- MySQL 持久化、事务原子性、授权撤回接口和数据库审计表尚未实现。
+- 授权撤回、账号启停和数据库内授权查询管理接口尚未实现。
 - 提交人与审批人的对象级职责分离需在变更审批接口落地时执行，当前尚无业务审批接口。
 - 企业微信通知、敏感导出申请审批和文件下载审计属于后续业务与集成模块，当前只完成权限动作定义。
 - 五名高权限人员的真实工号、IT 与信息安全书面认可尚未进入代码或配置。
@@ -98,6 +137,8 @@ SPRING_PROFILES_ACTIVE=worker
 APP_RUNTIME_ROLE=worker
 ```
 
+镜像本身不包含数据库凭据。需要启用 MySQL 时，由部署平台额外注入 `SPRING_PROFILES_ACTIVE=prod`（生产）或 `mysql`（脱敏集成验证）以及上表中的数据库变量。
+
 ## 自动检查
 
 `.github/workflows/quality.yml` 在提交和拉取请求中执行：
@@ -115,8 +156,9 @@ APP_RUNTIME_ROLE=worker
 
 - 公司 SSO 协议、属性字段、测试环境和退出规则。
 - 猪齿鱼项目空间、运行时、镜像仓库和发布权限。
-- MySQL 版本、账号权限、迁移流程和高可用标准。
+- MySQL 实际版本、账号权限、迁移演练、并发验证、高可用、备份恢复和回滚标准。
 - 文件服务、病毒扫描、文档预览和备份方案。
 - 企业微信应用凭据、通知模板和重试责任人。
 - 五名高权限人员的 IT 与信息安全书面认可。
 - 正式数据分级、日志保留期、RPO 和 RTO。
+- 正式数据迁移、账号初始化和 OA 网页入口联调。

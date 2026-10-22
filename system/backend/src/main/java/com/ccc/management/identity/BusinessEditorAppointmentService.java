@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile("!prod")
@@ -32,6 +33,11 @@ public class BusinessEditorAppointmentService {
         this.auditEventRecorder = auditEventRecorder;
     }
 
+    @Transactional(noRollbackFor = {
+            AuthorizationDeniedException.class,
+            BusinessEditorCandidateUnavailableException.class,
+            InvalidAuthorizationRequestException.class
+    })
     public BusinessEditorAppointment add(BusinessEditorAppointmentRequest request) {
         CurrentAccountService.CurrentAccount approver =
                 currentAccountService.requireCurrentAccount();

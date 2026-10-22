@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("!prod")
+@Profile("!prod & !mysql")
 public class InMemoryAuditEventRecorder implements AuditEventRecorder {
 
     private final CopyOnWriteArrayList<AuditEvent> events = new CopyOnWriteArrayList<>();

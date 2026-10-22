@@ -1,0 +1,16 @@
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${APP_DB_URL}
+    username: ${APP_DB_USERNAME}
+    password: ${APP_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${APP_DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${APP_DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${APP_DB_CONNECTION_TIMEOUT_MS:10000}
+      validation-timeout: ${APP_DB_VALIDATION_TIMEOUT_MS:5000}
+  flyway:
+    enabled: true
