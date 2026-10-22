@@ -1,0 +1,55 @@
+package com.ccc.management.identity;
+
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class IdentityExceptionHandler {
+
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    void handleAuthorizationDenied(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_FORBIDDEN,
+                "AUTHORIZATION_DENIED", "Access is denied");
+    }
+
+    @ExceptionHandler(BusinessEditorCandidateUnavailableException.class)
+    void handleCandidateUnavailable(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_NOT_FOUND,
+                "BUSINESS_EDITOR_CANDIDATE_NOT_FOUND", "Candidate account is unavailable");
+    }
+
+    @ExceptionHandler(InvalidAuthorizationRequestException.class)
+    void handleInvalidAuthorizationRequest(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                "INVALID_AUTHORIZATION_REQUEST", "Authorization request is invalid");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    void handleInvalidRequestFields(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                "INVALID_AUTHORIZATION_REQUEST", "Authorization request is invalid");
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    void handleUnreadableRequest(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                "INVALID_AUTHORIZATION_REQUEST", "Authorization request is invalid");
+    }
+
+    private static void writeError(
+            HttpServletResponse response,
+            int status,
+            String code,
+            String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(
+                "{\"code\":\"%s\",\"message\":\"%s\"}".formatted(code, message));
+    }
+}

@@ -20,4 +20,18 @@ class ProductionSafetyTest {
                 .hasRootCauseInstanceOf(IllegalStateException.class)
                 .hasRootCauseMessage("Test identity must be disabled in production");
     }
+
+    @Test
+    void refusesToStartProductionWithConfiguredTestIdentities() {
+        assertThatThrownBy(() -> new SpringApplicationBuilder(CccManagementApplication.class)
+                .web(WebApplicationType.NONE)
+                .profiles("prod")
+                .run(
+                        "--spring.main.banner-mode=off",
+                        "--app.security.test-identities[0].employee-no=TEST-IDENTITY",
+                        "--app.security.test-identities[0].display-name=Test Identity",
+                        "--app.security.test-identities[0].department-id=DEPT-TEST-01"))
+                .hasRootCauseInstanceOf(IllegalStateException.class)
+                .hasRootCauseMessage("Test identities must be empty in production");
+    }
 }

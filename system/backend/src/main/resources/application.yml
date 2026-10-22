@@ -16,6 +16,7 @@ app:
   runtime-role: ${APP_RUNTIME_ROLE:web}
   security:
     test-identity-enabled: ${APP_TEST_IDENTITY_ENABLED:false}
+    test-identities: []
 
 management:
   endpoints:

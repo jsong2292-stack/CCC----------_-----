@@ -19,5 +19,8 @@ class ProductionSafetyValidator {
         if (properties.security().testIdentityEnabled()) {
             throw new IllegalStateException("Test identity must be disabled in production");
         }
+        if (!properties.security().testIdentities().isEmpty()) {
+            throw new IllegalStateException("Test identities must be empty in production");
+        }
     }
 }

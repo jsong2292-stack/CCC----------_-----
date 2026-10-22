@@ -1,0 +1,228 @@
+app:
+  security:
+    test-identity-enabled: true
+    test-identities:
+      - employee-no: TEST-EDITOR-001
+        display-name: Test Editor One
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants:
+          - id: GRANT-EDITOR-A
+            role: BUSINESS_EDITOR
+            purpose: Automated permission test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-NO-ROLE-001
+        display-name: Test User Without Role
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants: []
+      - employee-no: TEST-SCOPED-AUDITOR-001
+        display-name: Test Scoped Auditor
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants:
+          - id: GRANT-SCOPED-AUDITOR-A
+            role: AUDITOR
+            purpose: Automated scoped audit test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-SCOPE-ADMIN-001
+        display-name: Test Business Scope Administrator
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants:
+          - id: GRANT-SCOPE-ADMIN-A
+            role: BUSINESS_SCOPE_ADMIN
+            purpose: Automated scoped role assignment test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-DISABLED-001
+        display-name: Test Disabled User
+        department-id: DEPT-TEST-01
+        enabled: false
+        grants: []
+      - employee-no: TEST-ADMIN-001
+        display-name: Test System Administrator
+        department-id: DEPT-TEST-IT
+        enabled: true
+        grants:
+          - id: GRANT-ADMIN-ALL
+            role: SYSTEM_ADMIN
+            purpose: Automated permission test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+      - employee-no: TEST-LIMITED-ADMIN-001
+        display-name: Test Limited Administrator
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants:
+          - id: GRANT-LIMITED-ADMIN-A
+            role: SYSTEM_ADMIN
+            purpose: Automated permission test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-DENIED-EDITOR-001
+        display-name: Test Explicitly Denied Editor
+        department-id: DEPT-TEST-01
+        enabled: true
+        grants:
+          - id: GRANT-EDITOR-DENIED-A
+            role: BUSINESS_EDITOR
+            purpose: Automated explicit deny test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            denied-actions:
+              - CERTIFICATE_UPDATE
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-BUSINESS-EDITOR-CANDIDATE-001
+        display-name: Test Business Editor Candidate
+        department-id: DEPT-TEST-02
+        enabled: true
+        grants: []
+      - employee-no: TEST-QUALITY-SYSTEM-ADMIN-001
+        display-name: Test Quality System Administrator One
+        department-id: DEPT-TEST-QUALITY
+        enabled: true
+        grants:
+          - id: GRANT-QUALITY-ADMIN-001-EDITOR
+            role: BUSINESS_EDITOR
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-001-REVIEWER
+            role: REVIEW_PUBLISHER
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-001-SYSTEM
+            role: SYSTEM_ADMIN
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+      - employee-no: TEST-QUALITY-SYSTEM-ADMIN-002
+        display-name: Test Quality System Administrator Two
+        department-id: DEPT-TEST-QUALITY
+        enabled: true
+        grants:
+          - id: GRANT-QUALITY-ADMIN-002-EDITOR
+            role: BUSINESS_EDITOR
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-002-REVIEWER
+            role: REVIEW_PUBLISHER
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-002-SYSTEM
+            role: SYSTEM_ADMIN
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+      - employee-no: TEST-QUALITY-SYSTEM-ADMIN-003
+        display-name: Test Quality System Administrator Three
+        department-id: DEPT-TEST-QUALITY
+        enabled: true
+        grants:
+          - id: GRANT-QUALITY-ADMIN-003-EDITOR
+            role: BUSINESS_EDITOR
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-003-REVIEWER
+            role: REVIEW_PUBLISHER
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-003-SYSTEM
+            role: SYSTEM_ADMIN
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+      - employee-no: TEST-QUALITY-SYSTEM-ADMIN-004
+        display-name: Test Quality System Administrator Four
+        department-id: DEPT-TEST-QUALITY
+        enabled: true
+        grants:
+          - id: GRANT-QUALITY-ADMIN-004-EDITOR
+            role: BUSINESS_EDITOR
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-004-REVIEWER
+            role: REVIEW_PUBLISHER
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-004-SYSTEM
+            role: SYSTEM_ADMIN
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+      - employee-no: TEST-QUALITY-SYSTEM-ADMIN-005
+        display-name: Test Quality System Administrator Five
+        department-id: DEPT-TEST-QUALITY
+        enabled: true
+        grants:
+          - id: GRANT-QUALITY-ADMIN-005-EDITOR
+            role: BUSINESS_EDITOR
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-005-REVIEWER
+            role: REVIEW_PUBLISHER
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
+          - id: GRANT-QUALITY-ADMIN-005-SYSTEM
+            role: SYSTEM_ADMIN
+            purpose: Confirmed high-privilege test role combination
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: ALL
