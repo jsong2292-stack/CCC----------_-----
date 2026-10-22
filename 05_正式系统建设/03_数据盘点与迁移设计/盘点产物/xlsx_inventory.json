@@ -1,0 +1,285 @@
+[
+  {
+    "path": "04_源数据/CCC证书总台账-0930.xlsx",
+    "bytes": 15234,
+    "sha256": "a8333d672847b9f60b6b878e9e0789026291f26744438d8dc37ca54fd45b654c",
+    "sheets": [
+      {
+        "name": "日丰证书总台账",
+        "path": "xl/worksheets/sheet1.xml",
+        "non_empty_rows": 51,
+        "header_row": 2,
+        "headers": [
+          "序号",
+          "CCC产品名称",
+          "委托人/生产者",
+          "生产厂/生产企业",
+          "CCC证书编号",
+          "证书发证日期",
+          "证书有效期",
+          "发证机构"
+        ],
+        "data_rows": 49,
+        "primary_key": "CCC证书编号",
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 49,
+        "primary_key_fingerprint": "0be8f397e16c93119e8044d6f0e56be738a05b83626f628a114516b0813b7dca",
+        "date_columns": {
+          "证书发证日期": {
+            "parsed_count": 49,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2020-05-11",
+            "latest": "2026-09-21"
+          },
+          "证书有效期": {
+            "parsed_count": 49,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2027-10-19",
+            "latest": "2031-08-09",
+            "as_of": "2026-10-22",
+            "expired_as_of_count": 0,
+            "expiring_within_90_days_count": 0
+          }
+        },
+        "category_counts": {}
+      }
+    ]
+  },
+  {
+    "path": "04_源数据/威凯证书台账.xlsx",
+    "bytes": 12459,
+    "sha256": "e0019f7cd81f372fca56ee69fdfc80ab6c1db29a19cfa441feeeb0ddd66c795e",
+    "sheets": [
+      {
+        "name": "证书台账",
+        "path": "xl/worksheets/sheet1.xml",
+        "non_empty_rows": 17,
+        "header_row": 2,
+        "headers": [
+          "序号",
+          "证书编号",
+          "产品名称",
+          "供应商/生产企业",
+          "委托人/生产者",
+          "发证日期",
+          "证书有效期至",
+          "发证机构"
+        ],
+        "data_rows": 15,
+        "primary_key": "证书编号",
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 15,
+        "primary_key_fingerprint": "22588d139de44193f22859bbee83548288e21d4abf5bf13429ebd709c8cfec84",
+        "date_columns": {
+          "发证日期": {
+            "parsed_count": 15,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2024-09-06",
+            "latest": "2026-08-28"
+          },
+          "证书有效期至": {
+            "parsed_count": 15,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2028-11-20",
+            "latest": "2031-07-26",
+            "as_of": "2026-10-22",
+            "expired_as_of_count": 0,
+            "expiring_within_90_days_count": 0
+          }
+        },
+        "category_counts": {}
+      }
+    ]
+  },
+  {
+    "path": "04_源数据/相关附件/证书分类统计表.xlsx",
+    "bytes": 12246,
+    "sha256": "f6c06916b015d3bc3c306d1e5d3a3da5e41cd4297966ba163deb71bda9abac95",
+    "sheets": [
+      {
+        "name": "Sheet1",
+        "path": "xl/worksheets/sheet1.xml",
+        "non_empty_rows": 8,
+        "header_row": 1,
+        "headers": [
+          "类别",
+          "证书数量"
+        ],
+        "data_rows": 7,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {
+          "塑料安装盒": 13,
+          "配电箱": 2,
+          "燃气管": 7,
+          "智能坐便器": 14,
+          "电动晾衣架": 1,
+          "饮净水机": 1,
+          "管线机": 3
+        }
+      },
+      {
+        "name": "Sheet2",
+        "path": "xl/worksheets/sheet2.xml",
+        "non_empty_rows": 0,
+        "header_row": null,
+        "headers": [],
+        "data_rows": 0,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {}
+      },
+      {
+        "name": "Sheet3",
+        "path": "xl/worksheets/sheet3.xml",
+        "non_empty_rows": 0,
+        "header_row": null,
+        "headers": [],
+        "data_rows": 0,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {}
+      }
+    ]
+  },
+  {
+    "path": "04_源数据/证书分类统计表.xlsx",
+    "bytes": 12246,
+    "sha256": "f6c06916b015d3bc3c306d1e5d3a3da5e41cd4297966ba163deb71bda9abac95",
+    "sheets": [
+      {
+        "name": "Sheet1",
+        "path": "xl/worksheets/sheet1.xml",
+        "non_empty_rows": 8,
+        "header_row": 1,
+        "headers": [
+          "类别",
+          "证书数量"
+        ],
+        "data_rows": 7,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {
+          "塑料安装盒": 13,
+          "配电箱": 2,
+          "燃气管": 7,
+          "智能坐便器": 14,
+          "电动晾衣架": 1,
+          "饮净水机": 1,
+          "管线机": 3
+        }
+      },
+      {
+        "name": "Sheet2",
+        "path": "xl/worksheets/sheet2.xml",
+        "non_empty_rows": 0,
+        "header_row": null,
+        "headers": [],
+        "data_rows": 0,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {}
+      },
+      {
+        "name": "Sheet3",
+        "path": "xl/worksheets/sheet3.xml",
+        "non_empty_rows": 0,
+        "header_row": null,
+        "headers": [],
+        "data_rows": 0,
+        "primary_key": null,
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 0,
+        "primary_key_fingerprint": "",
+        "date_columns": {},
+        "category_counts": {}
+      }
+    ]
+  },
+  {
+    "path": "04_源数据/证书台账.xlsx",
+    "bytes": 12017,
+    "sha256": "0d78cc9d8f19cedac7a5c913b714053e4fded68bf41803c50d63cf8c7c4c0543",
+    "sheets": [
+      {
+        "name": "证书台账",
+        "path": "xl/worksheets/sheet1.xml",
+        "non_empty_rows": 9,
+        "header_row": 2,
+        "headers": [
+          "序号",
+          "外协产品名称",
+          "供应商名称",
+          "委托人/生产者",
+          "生产企业",
+          "证书编号",
+          "证书发证日期",
+          "证书有效期至",
+          "发证机构"
+        ],
+        "data_rows": 7,
+        "primary_key": "证书编号",
+        "duplicate_primary_key_count": 0,
+        "duplicate_primary_key_rows": [],
+        "blank_primary_key_rows": [],
+        "unique_primary_key_count": 7,
+        "primary_key_fingerprint": "56a715c1879c0b99513cf1beea984e85d04c756c57bf027a028569f53d62820a",
+        "date_columns": {
+          "证书发证日期": {
+            "parsed_count": 7,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2024-09-06",
+            "latest": "2026-07-27"
+          },
+          "证书有效期至": {
+            "parsed_count": 7,
+            "invalid_count": 0,
+            "invalid_rows": [],
+            "earliest": "2028-11-20",
+            "latest": "2031-07-26",
+            "as_of": "2026-10-22",
+            "expired_as_of_count": 0,
+            "expiring_within_90_days_count": 0
+          }
+        },
+        "category_counts": {}
+      }
+    ]
+  }
+]

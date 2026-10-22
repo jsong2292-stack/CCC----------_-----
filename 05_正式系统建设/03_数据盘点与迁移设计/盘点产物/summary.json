@@ -1,0 +1,78 @@
+{
+  "input": {
+    "data_json": "02_源码/data.json",
+    "data_json_bytes": 142835099,
+    "data_json_sha256": "a99249e9ccd4945690072b4cfbc8f0268988f00b4a227e1fad45a98c0f12ccb2"
+  },
+  "json": {
+    "base_id": "2026-10-07-final-01",
+    "version": "4.0",
+    "updated_at": "2026-09-30",
+    "data_updated_at": "2026-09-30"
+  },
+  "business_counts": {
+    "products": 8,
+    "files": 96,
+    "cert_total_rows_including_title_and_header": 51,
+    "cert_ledger_items": 15,
+    "catalog": 90,
+    "catalog_categories": 17,
+    "faq": 7,
+    "flow_steps": 6,
+    "new_progress": 2,
+    "progress_summaries": 2,
+    "ai_alerts": 3,
+    "catalog_changes": 2,
+    "announcements": 3,
+    "update_log_entries": 3,
+    "search_count_entries": 70,
+    "legacy_folders": 4
+  },
+  "files": {
+    "registered": 96,
+    "embedded": 74,
+    "metadata_only": 22,
+    "metadata_only_by_product": {
+      "反渗透净饮机": 1,
+      "塑料安装盒": 9,
+      "广宣品": 2,
+      "智能坐便器": 2,
+      "燃气管": 2,
+      "电动晾衣架": 1,
+      "管线机": 3,
+      "配电箱": 2
+    },
+    "unique_embedded_hashes": 70,
+    "embedded_binary_bytes": 105522680
+  },
+  "source": {
+    "file_count": 17,
+    "total_bytes": 14930658,
+    "extension_counts": {
+      "doc": 1,
+      "pdf": 11,
+      "xlsx": 5
+    },
+    "unique_sha256": 16
+  },
+  "inline_assets": {
+    "count": 8,
+    "bytes": 1187695,
+    "unique_hashes": 8,
+    "types": {
+      "image/png": 8
+    }
+  },
+  "xlsx": {
+    "file_count": 5,
+    "unique_hash_count": 4,
+    "sheet_count": 9
+  },
+  "as_of": "2026-10-22",
+  "issue_counts": {
+    "INFO": 1,
+    "P0": 23,
+    "P1": 4,
+    "P2": 12
+  }
+}

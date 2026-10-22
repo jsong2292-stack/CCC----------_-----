@@ -1,0 +1,41 @@
+severity,code,object_type,object_id,message,owner_hint
+P0,CERT-007,certLedger.items,,威凯证书台账有 7 个证书不在总台账中；迁移前必须确认合并、排除或独立建账。,质量体系组
+P0,FILE-004,file,f-cert-0005,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0007,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0011,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0013,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0015,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0017,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0020,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0026,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0029,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0047,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0048,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0058,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0060,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0064,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-cert-0066,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-gxj-cert1,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-gxj-cert2,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-gxj-cert3,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-gxp-cert2,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-gxp-cert3,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-jsj-cert,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P0,FILE-004,file,f-ldy-cert,文件仅有登记元数据且标记 tooLarge，包内没有可恢复原件；文件名匹配也不能替代哈希核验。,数据责任人
+P1,CERT-005,certStats,,JSON 证书统计与 04_源数据 中的证书分类统计表可能属于不同时点，需数据责任人确认有效基线。,质量体系组
+P1,FILE-009,source_file,威凯证书台账.xlsx,源目录文件未在 data.json 的内嵌文件哈希中找到对应项，需确认是否应迁移。,数据责任人
+P1,FILE-009,source_file,证书台账.xlsx,源目录文件未在 data.json 的内嵌文件哈希中找到对应项，需确认是否应迁移。,数据责任人
+P1,KPI-001,kpi.certs,,首页有效与失效证书数之和与证书总台账唯一证书号数量不一致。,质量体系组
+P2,FILE-008,file_hash,6a06be56b08c08d0b0822bea6bf4b7f33226c50e21a487f467c0e2d95a17d5f4,多个文件登记指向完全相同的原件，可去重存储但需保留全部业务引用。,系统管理员
+P2,FILE-008,file_hash,b7333b91ccfaa01b0efffbe01af70bbb59db444a72b0f474572a1f1fc1a9ccdb,多个文件登记指向完全相同的原件，可去重存储但需保留全部业务引用。,系统管理员
+P2,FILE-008,file_hash,ee3db95d938361853776a4439683414b1cd9f9accd6f79bf8102a7b7b64fe867,多个文件登记指向完全相同的原件，可去重存储但需保留全部业务引用。,系统管理员
+P2,FILE-010,files,,46 条文件登记含有重复标签，迁移时须去重但保留标签顺序。,系统管理员
+P2,FILE-011,files.folderAlias,,folderAlias 同时出现 NoneType、list 类型，迁移时统一为空数组或空值。,系统管理员
+P2,PROD-001,product,prod-azh,产品证书数量与带 CCC证书 标签的登记文件数量不同；前者可能代表台账证书而后者代表附件，需在迁移时分层。,数据责任人
+P2,PROD-001,product,prod-pdx,产品证书数量与带 CCC证书 标签的登记文件数量不同；前者可能代表台账证书而后者代表附件，需在迁移时分层。,数据责任人
+P2,PROD-001,product,prod-rqg,产品证书数量与带 CCC证书 标签的登记文件数量不同；前者可能代表台账证书而后者代表附件，需在迁移时分层。,数据责任人
+P2,PROD-001,product,prod-znb,产品证书数量与带 CCC证书 标签的登记文件数量不同；前者可能代表台账证书而后者代表附件，需在迁移时分层。,数据责任人
+P2,SRC-001,source_file,相关附件/证书分类统计表.xlsx,源目录存在字节完全相同的重复副本，应确认保留路径。,数据责任人
+P2,TERM-001,kpi.cat.subs,,首页产品类别名称与产品主数据存在别名或顺序不一致，迁移时须使用产品类别 ID。,质量体系组
+P2,XLSX-005,xlsx,f6c06916b015d3bc3c306d1e5d3a3da5e41cd4297966ba163deb71bda9abac95,存在 2 份字节完全相同的 Excel 副本。,数据责任人
+INFO,SUMMARY,file_inventory,,"{""registered_files"": 96, ""embedded_files"": 74, ""metadata_only_files"": 22, ""too_large_files"": 22, ""decoded_bytes"": 105522680, ""unique_decoded_hashes"": 70, ""source_files"": 17, ""source_unique_hashes"": 16, ""source_exact_matches"": 14, ""files_without_source_hash_match"": 56}",

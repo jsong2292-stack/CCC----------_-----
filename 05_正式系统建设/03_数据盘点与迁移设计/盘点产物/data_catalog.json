@@ -1,0 +1,1016 @@
+{
+  "source": {
+    "path": "02_源码/data.json",
+    "sha256": "a99249e9ccd4945690072b4cfbc8f0268988f00b4a227e1fad45a98c0f12ccb2",
+    "bytes": 142835099
+  },
+  "top_level_fields": {
+    "baseId": {
+      "type": "str"
+    },
+    "version": {
+      "type": "str"
+    },
+    "cncaVersion": {
+      "type": "int"
+    },
+    "updatedAt": {
+      "type": "str"
+    },
+    "kpi": {
+      "type": "object",
+      "count": 4,
+      "keys": [
+        "cat",
+        "certs",
+        "expiring",
+        "ongoing"
+      ]
+    },
+    "certStats": {
+      "type": "array",
+      "count": 8,
+      "element_types": {
+        "dict": 8
+      },
+      "object_key_frequency": {
+        "c": 8,
+        "n": 8
+      }
+    },
+    "progress": {
+      "type": "array",
+      "count": 2,
+      "element_types": {
+        "dict": 2
+      },
+      "object_key_frequency": {
+        "color": 2,
+        "name": 2,
+        "pct": 2,
+        "stage": 2
+      }
+    },
+    "aiAlerts": {
+      "type": "array",
+      "count": 3,
+      "element_types": {
+        "dict": 3
+      },
+      "object_key_frequency": {
+        "cls": 3,
+        "date": 3,
+        "icon": 3,
+        "level": 3,
+        "src": 3,
+        "title": 3
+      }
+    },
+    "files": {
+      "type": "array",
+      "count": 96,
+      "element_types": {
+        "dict": 96
+      },
+      "object_key_frequency": {
+        "category": 64,
+        "certNo": 64,
+        "data": 96,
+        "date": 96,
+        "ext": 96,
+        "folder": 83,
+        "folderAlias": 71,
+        "id": 96,
+        "name": 96,
+        "no": 96,
+        "pinned": 96,
+        "size": 96,
+        "sub": 77,
+        "tags": 96,
+        "tooLarge": 22,
+        "uploader": 96
+      }
+    },
+    "folders": {
+      "type": "array",
+      "count": 4,
+      "element_types": {
+        "dict": 4
+      },
+      "object_key_frequency": {
+        "desc": 4,
+        "iconKey": 4,
+        "id": 4,
+        "name": 4
+      }
+    },
+    "catalog": {
+      "type": "array",
+      "count": 90,
+      "element_types": {
+        "dict": 90
+      },
+      "object_key_frequency": {
+        "c": 90,
+        "p": 90,
+        "t": 90
+      }
+    },
+    "catalogCats": {
+      "type": "array",
+      "count": 17,
+      "element_types": {
+        "dict": 17
+      },
+      "object_key_frequency": {
+        "count": 17,
+        "name": 17
+      }
+    },
+    "docText": {
+      "type": "object",
+      "count": 11,
+      "keys": [
+        "f-002",
+        "f-003",
+        "f-004",
+        "f-005",
+        "f-006",
+        "f-007",
+        "f-008",
+        "f-009",
+        "f-010",
+        "f-011",
+        "f-012"
+      ]
+    },
+    "hotSearchSeed": {
+      "type": "array",
+      "count": 6,
+      "element_types": {
+        "str": 6
+      },
+      "object_key_frequency": {}
+    },
+    "searchCounts": {
+      "type": "object",
+      "count": 70,
+      "keys": [
+        "f-003",
+        "f-006",
+        "f-007",
+        "f-009",
+        "f-011",
+        "f-012",
+        "f-cert-0005",
+        "f-cert-0006",
+        "f-cert-0007",
+        "f-cert-0008",
+        "f-cert-0009",
+        "f-cert-0010",
+        "f-cert-0011",
+        "f-cert-0012",
+        "f-cert-0013",
+        "f-cert-0014",
+        "f-cert-0015",
+        "f-cert-0016",
+        "f-cert-0017",
+        "f-cert-0018",
+        "f-cert-0019",
+        "f-cert-0020",
+        "f-cert-0021",
+        "f-cert-0022",
+        "f-cert-0023",
+        "f-cert-0024",
+        "f-cert-0025",
+        "f-cert-0026",
+        "f-cert-0027",
+        "f-cert-0028",
+        "f-cert-0029",
+        "f-cert-0030",
+        "f-cert-0031",
+        "f-cert-0032",
+        "f-cert-0033",
+        "f-cert-0034",
+        "f-cert-0035",
+        "f-cert-0036",
+        "f-cert-0037",
+        "f-cert-0038",
+        "f-cert-0039",
+        "f-cert-0040",
+        "f-cert-0041",
+        "f-cert-0042",
+        "f-cert-0043",
+        "f-cert-0044",
+        "f-cert-0045",
+        "f-cert-0046",
+        "f-cert-0047",
+        "f-cert-0048",
+        "f-cert-0049",
+        "f-cert-0050",
+        "f-cert-0051",
+        "f-cert-0052",
+        "f-cert-0053",
+        "f-cert-0054",
+        "f-cert-0055",
+        "f-cert-0056",
+        "f-cert-0057",
+        "f-cert-0058",
+        "f-cert-0059",
+        "f-cert-0060",
+        "f-cert-0061",
+        "f-cert-0062",
+        "f-cert-0063",
+        "f-cert-0064",
+        "f-cert-0065",
+        "f-cert-0066",
+        "f-cert-0067",
+        "f-cert-0068"
+      ]
+    },
+    "products": {
+      "type": "array",
+      "count": 8,
+      "element_types": {
+        "dict": 8
+      },
+      "object_key_frequency": {
+        "certCount": 8,
+        "desc": 8,
+        "iconKey": 8,
+        "id": 8,
+        "modelCount": 8,
+        "name": 8,
+        "stdCount": 8
+      }
+    },
+    "newProgress": {
+      "type": "array",
+      "count": 2,
+      "element_types": {
+        "dict": 2
+      },
+      "object_key_frequency": {
+        "applyDate": 2,
+        "attachments": 1,
+        "code": 2,
+        "dept": 2,
+        "eta": 2,
+        "pct": 2,
+        "product": 2,
+        "stage": 2,
+        "status": 1
+      }
+    },
+    "cncaCatalogChanges": {
+      "type": "array",
+      "count": 2,
+      "element_types": {
+        "dict": 2
+      },
+      "object_key_frequency": {
+        "date": 2,
+        "source": 2,
+        "summary": 2,
+        "tag": 2,
+        "title": 2,
+        "url": 2
+      }
+    },
+    "cncaNotifs": {
+      "type": "array",
+      "count": 3,
+      "element_types": {
+        "dict": 3
+      },
+      "object_key_frequency": {
+        "date": 3,
+        "source": 3,
+        "summary": 3,
+        "tag": 3,
+        "title": 3,
+        "url": 3
+      }
+    },
+    "expiringCerts": {
+      "type": "array",
+      "count": 0,
+      "element_types": {},
+      "object_key_frequency": {}
+    },
+    "faqItems": {
+      "type": "array",
+      "count": 7,
+      "element_types": {
+        "dict": 7
+      },
+      "object_key_frequency": {
+        "a": 7,
+        "q": 7
+      }
+    },
+    "flowSteps": {
+      "type": "array",
+      "count": 6,
+      "element_types": {
+        "dict": 6
+      },
+      "object_key_frequency": {
+        "arrow": 6,
+        "desc": 6,
+        "name": 6,
+        "no": 6,
+        "state": 6
+      }
+    },
+    "catalogVersions": {
+      "type": "array",
+      "count": 0,
+      "element_types": {},
+      "object_key_frequency": {}
+    },
+    "updateLog": {
+      "type": "array",
+      "count": 3,
+      "element_types": {
+        "dict": 3
+      },
+      "object_key_frequency": {
+        "id": 3,
+        "label": 3,
+        "name": 3,
+        "read": 3,
+        "size": 3,
+        "time": 3,
+        "uploader": 3
+      }
+    },
+    "dataUpdatedAt": {
+      "type": "str"
+    },
+    "certLedger": {
+      "type": "object",
+      "count": 10,
+      "keys": [
+        "agency",
+        "items",
+        "lastCheck",
+        "name",
+        "nextCheck",
+        "reports",
+        "schedule",
+        "site",
+        "updatedAt",
+        "version"
+      ]
+    },
+    "deletedIds": {
+      "type": "array",
+      "count": 0,
+      "element_types": {},
+      "object_key_frequency": {}
+    },
+    "certTotalRows": {
+      "type": "array",
+      "count": 51,
+      "element_types": {
+        "list": 51
+      },
+      "object_key_frequency": {}
+    },
+    "certCheck": {
+      "type": "object",
+      "count": 8,
+      "keys": [
+        "alertCount",
+        "dueDate",
+        "expiredCount",
+        "expiringCount",
+        "lastCheck",
+        "nextCheck",
+        "source",
+        "total"
+      ]
+    },
+    "icons": {
+      "type": "object",
+      "count": 8,
+      "keys": [
+        "azh",
+        "gxj",
+        "gxp",
+        "jsj",
+        "ldy",
+        "pdx",
+        "rqg",
+        "znb"
+      ]
+    }
+  },
+  "inconsistent_element_types": {
+    "certStats": {
+      "c": {
+        "str": 8
+      },
+      "n": {
+        "int": 8
+      }
+    },
+    "progress": {
+      "color": {
+        "str": 2
+      },
+      "name": {
+        "str": 2
+      },
+      "pct": {
+        "int": 2
+      },
+      "stage": {
+        "str": 2
+      }
+    },
+    "aiAlerts": {
+      "cls": {
+        "str": 3
+      },
+      "date": {
+        "str": 3
+      },
+      "icon": {
+        "str": 3
+      },
+      "level": {
+        "str": 3
+      },
+      "src": {
+        "str": 3
+      },
+      "title": {
+        "str": 3
+      }
+    },
+    "files": {
+      "category": {
+        "str": 64
+      },
+      "certNo": {
+        "str": 64
+      },
+      "data": {
+        "NoneType": 7,
+        "str": 89
+      },
+      "date": {
+        "str": 96
+      },
+      "ext": {
+        "str": 96
+      },
+      "folder": {
+        "str": 83
+      },
+      "folderAlias": {
+        "list": 71
+      },
+      "id": {
+        "str": 96
+      },
+      "name": {
+        "str": 96
+      },
+      "no": {
+        "str": 96
+      },
+      "pinned": {
+        "bool": 96
+      },
+      "size": {
+        "float": 12,
+        "int": 84
+      },
+      "sub": {
+        "NoneType": 5,
+        "str": 72
+      },
+      "tags": {
+        "list": 96
+      },
+      "tooLarge": {
+        "bool": 22
+      },
+      "uploader": {
+        "str": 96
+      }
+    },
+    "folders": {
+      "desc": {
+        "str": 4
+      },
+      "iconKey": {
+        "str": 4
+      },
+      "id": {
+        "str": 4
+      },
+      "name": {
+        "str": 4
+      }
+    },
+    "catalog": {
+      "c": {
+        "int": 90
+      },
+      "p": {
+        "int": 90
+      },
+      "t": {
+        "str": 90
+      }
+    },
+    "catalogCats": {
+      "count": {
+        "int": 17
+      },
+      "name": {
+        "str": 17
+      }
+    },
+    "products": {
+      "certCount": {
+        "int": 8
+      },
+      "desc": {
+        "str": 8
+      },
+      "iconKey": {
+        "str": 8
+      },
+      "id": {
+        "str": 8
+      },
+      "modelCount": {
+        "int": 8
+      },
+      "name": {
+        "str": 8
+      },
+      "stdCount": {
+        "int": 8
+      }
+    },
+    "newProgress": {
+      "applyDate": {
+        "str": 2
+      },
+      "attachments": {
+        "list": 1
+      },
+      "code": {
+        "str": 2
+      },
+      "dept": {
+        "str": 2
+      },
+      "eta": {
+        "str": 2
+      },
+      "pct": {
+        "int": 2
+      },
+      "product": {
+        "str": 2
+      },
+      "stage": {
+        "str": 2
+      },
+      "status": {
+        "str": 1
+      }
+    },
+    "cncaCatalogChanges": {
+      "date": {
+        "str": 2
+      },
+      "source": {
+        "str": 2
+      },
+      "summary": {
+        "str": 2
+      },
+      "tag": {
+        "str": 2
+      },
+      "title": {
+        "str": 2
+      },
+      "url": {
+        "str": 2
+      }
+    },
+    "cncaNotifs": {
+      "date": {
+        "str": 3
+      },
+      "source": {
+        "str": 3
+      },
+      "summary": {
+        "str": 3
+      },
+      "tag": {
+        "str": 3
+      },
+      "title": {
+        "str": 3
+      },
+      "url": {
+        "str": 3
+      }
+    },
+    "faqItems": {
+      "a": {
+        "str": 7
+      },
+      "q": {
+        "str": 7
+      }
+    },
+    "flowSteps": {
+      "arrow": {
+        "str": 6
+      },
+      "desc": {
+        "str": 6
+      },
+      "name": {
+        "str": 6
+      },
+      "no": {
+        "int": 6
+      },
+      "state": {
+        "str": 6
+      }
+    },
+    "updateLog": {
+      "id": {
+        "str": 3
+      },
+      "label": {
+        "str": 3
+      },
+      "name": {
+        "str": 3
+      },
+      "read": {
+        "bool": 3
+      },
+      "size": {
+        "str": 3
+      },
+      "time": {
+        "str": 3
+      },
+      "uploader": {
+        "str": 3
+      }
+    }
+  },
+  "products": {
+    "products": [
+      {
+        "id": "prod-azh",
+        "name": "塑料安装盒",
+        "model_count": 1354,
+        "cert_count": 15,
+        "standard_count": 1,
+        "registered_file_count": 34,
+        "registered_certificate_file_count": 30,
+        "responsible_label": "塑料安装盒负责人"
+      },
+      {
+        "id": "prod-znb",
+        "name": "智能坐便器",
+        "model_count": 60,
+        "cert_count": 16,
+        "standard_count": 1,
+        "registered_file_count": 19,
+        "registered_certificate_file_count": 17,
+        "responsible_label": "智能坐便器负责人"
+      },
+      {
+        "id": "prod-rqg",
+        "name": "燃气管",
+        "model_count": 38,
+        "cert_count": 7,
+        "standard_count": 1,
+        "registered_file_count": 12,
+        "registered_certificate_file_count": 10,
+        "responsible_label": "燃气管负责人"
+      },
+      {
+        "id": "prod-pdx",
+        "name": "配电箱",
+        "model_count": 42,
+        "cert_count": 3,
+        "standard_count": 1,
+        "registered_file_count": 9,
+        "registered_certificate_file_count": 7,
+        "responsible_label": "配电箱负责人"
+      },
+      {
+        "id": "prod-ldy",
+        "name": "电动晾衣架",
+        "model_count": 7,
+        "cert_count": 1,
+        "standard_count": 1,
+        "registered_file_count": 3,
+        "registered_certificate_file_count": 1,
+        "responsible_label": "电动晾衣架负责人"
+      },
+      {
+        "id": "prod-jsj",
+        "name": "反渗透净饮机",
+        "model_count": 20,
+        "cert_count": 1,
+        "standard_count": 0,
+        "registered_file_count": 2,
+        "registered_certificate_file_count": 1,
+        "responsible_label": "反渗透净饮机负责人"
+      },
+      {
+        "id": "prod-gxj",
+        "name": "管线机",
+        "model_count": 10,
+        "cert_count": 3,
+        "standard_count": 0,
+        "registered_file_count": 4,
+        "registered_certificate_file_count": 3,
+        "responsible_label": "管线机负责人"
+      },
+      {
+        "id": "prod-gxp",
+        "name": "广宣品",
+        "model_count": 3,
+        "cert_count": 3,
+        "standard_count": 0,
+        "registered_file_count": 4,
+        "registered_certificate_file_count": 3,
+        "responsible_label": "广宣品负责人"
+      }
+    ],
+    "known_product_names": [
+      "塑料安装盒",
+      "智能坐便器",
+      "燃气管",
+      "配电箱",
+      "电动晾衣架",
+      "反渗透净饮机",
+      "管线机",
+      "广宣品"
+    ],
+    "unscoped_file_count": 10
+  },
+  "references": {
+    "doc_text_file_count": 11,
+    "doc_text_page_count": 267,
+    "doc_text_character_count": 138263,
+    "search_count_file_count": 70,
+    "orphan_doc_text_ids": [],
+    "orphan_search_count_ids": []
+  },
+  "certificates": {
+    "cert_total_rows": {
+      "row_count_including_title_and_header": 51,
+      "header_row_number": 2,
+      "certificate_count": 49,
+      "unique_certificate_count": 49,
+      "duplicate_certificate_numbers": 0,
+      "certificate_fingerprint": "0be8f397e16c93119e8044d6f0e56be738a05b83626f628a114516b0813b7dca"
+    },
+    "cert_ledger": {
+      "item_count": 15,
+      "unique_item_certificate_count": 15,
+      "duplicate_item_certificate_count": 0,
+      "item_field_types": {
+        "agency": {
+          "str": 15
+        },
+        "cat": {
+          "str": 15
+        },
+        "expiry": {
+          "str": 15
+        },
+        "factory": {
+          "str": 15
+        },
+        "issueDate": {
+          "str": 15
+        },
+        "lastCheck": {
+          "str": 15
+        },
+        "no": {
+          "str": 15
+        },
+        "producer": {
+          "str": 15
+        },
+        "product": {
+          "str": 15
+        },
+        "seq": {
+          "str": 15
+        },
+        "supplier": {
+          "str": 15
+        },
+        "valid": {
+          "bool": 15
+        }
+      },
+      "item_inconsistent_field_types": {},
+      "report_count": 3,
+      "report_item_count": 37,
+      "unique_report_certificate_count": 15,
+      "item_certificates_in_total": 8,
+      "item_certificates_not_in_total": 7,
+      "item_only_certificate_fingerprint": "56a715c1879c0b99513cf1beea984e85d04c756c57bf027a028569f53d62820a",
+      "report_certificates_in_total": 8
+    },
+    "cert_stats_raw": {
+      "塑料安装盒": 15,
+      "配电箱": 3,
+      "燃气管": 7,
+      "智能坐便器": 16,
+      "电动晾衣架": 1,
+      "饮净水机": 1,
+      "管线机": 3,
+      "广宣品": 3
+    },
+    "cert_stats_canonical": {
+      "塑料安装盒": 15,
+      "配电箱": 3,
+      "燃气管": 7,
+      "智能坐便器": 16,
+      "电动晾衣架": 1,
+      "反渗透净饮机": 1,
+      "管线机": 3,
+      "广宣品": 3
+    },
+    "cert_stats_total": 49,
+    "cert_total_xlsx": {
+      "data_rows": 49,
+      "duplicate_primary_key_count": 0,
+      "blank_primary_key_count": 0,
+      "unique_primary_key_count": 49,
+      "primary_key_fingerprint": "0be8f397e16c93119e8044d6f0e56be738a05b83626f628a114516b0813b7dca",
+      "expiry_header": "证书有效期",
+      "latest_expiry": "2031-08-09",
+      "expired_as_of_count": 0,
+      "expiring_within_90_days_count": 0
+    },
+    "weikai_xlsx": {
+      "data_rows": 15,
+      "primary_key_fingerprint": "22588d139de44193f22859bbee83548288e21d4abf5bf13429ebd709c8cfec84",
+      "matches_cert_ledger_items": true
+    },
+    "external_certificate_xlsx": {
+      "data_rows": 7,
+      "primary_key_fingerprint": "56a715c1879c0b99513cf1beea984e85d04c756c57bf027a028569f53d62820a",
+      "matches_item_only_certificates": true
+    },
+    "cert_classification_xlsx": {
+      "headers": [
+        "类别",
+        "证书数量"
+      ],
+      "data_rows": 7,
+      "category_header": "类别",
+      "count_header": "证书数量",
+      "category_counts": {
+        "塑料安装盒": 13,
+        "配电箱": 2,
+        "燃气管": 7,
+        "智能坐便器": 14,
+        "电动晾衣架": 1,
+        "饮净水机": 1,
+        "管线机": 3
+      },
+      "comparison_to_cert_stats": {
+        "反渗透净饮机": {
+          "cert_stats": 1,
+          "xlsx": 1,
+          "delta": 0
+        },
+        "塑料安装盒": {
+          "cert_stats": 15,
+          "xlsx": 13,
+          "delta": 2
+        },
+        "广宣品": {
+          "cert_stats": 3,
+          "xlsx": null,
+          "delta": 3
+        },
+        "智能坐便器": {
+          "cert_stats": 16,
+          "xlsx": 14,
+          "delta": 2
+        },
+        "燃气管": {
+          "cert_stats": 7,
+          "xlsx": 7,
+          "delta": 0
+        },
+        "电动晾衣架": {
+          "cert_stats": 1,
+          "xlsx": 1,
+          "delta": 0
+        },
+        "管线机": {
+          "cert_stats": 3,
+          "xlsx": 3,
+          "delta": 0
+        },
+        "配电箱": {
+          "cert_stats": 3,
+          "xlsx": 2,
+          "delta": 1
+        }
+      },
+      "source_total": 41,
+      "total_delta": 8
+    }
+  },
+  "declared_state": {
+    "kpi": {
+      "cat": {
+        "value": 8,
+        "label": "日丰CCC产品类别（大类）",
+        "subs": [
+          "塑料安装盒",
+          "配电箱",
+          "燃气管",
+          "智能坐便器",
+          "电动晾衣架",
+          "饮净水机",
+          "管线机",
+          "广宣品"
+        ]
+      },
+      "certs": {
+        "valid": 48,
+        "invalid": 0
+      },
+      "ongoing": 2,
+      "expiring": 0
+    },
+    "cert_check": {
+      "lastCheck": "2026-10-07 10:19",
+      "nextCheck": "2026-10-20",
+      "dueDate": "2026-10-05",
+      "total": 49,
+      "expiringCount": 0,
+      "expiredCount": 0,
+      "alertCount": 0,
+      "source": "《日丰CCC证书总台账》（在线台账）"
+    },
+    "kpi_categories_raw": [
+      "塑料安装盒",
+      "配电箱",
+      "燃气管",
+      "智能坐便器",
+      "电动晾衣架",
+      "饮净水机",
+      "管线机",
+      "广宣品"
+    ],
+    "kpi_categories_canonical": [
+      "塑料安装盒",
+      "配电箱",
+      "燃气管",
+      "智能坐便器",
+      "电动晾衣架",
+      "反渗透净饮机",
+      "管线机",
+      "广宣品"
+    ],
+    "duplicate_tag_file_count": 46,
+    "folder_alias_types": [
+      "NoneType",
+      "list"
+    ],
+    "registered_files": 96
+  },
+  "inline_assets": {
+    "count": 8,
+    "bytes": 1187695,
+    "unique_hashes": 8,
+    "types": {
+      "image/png": 8
+    }
+  }
+}
