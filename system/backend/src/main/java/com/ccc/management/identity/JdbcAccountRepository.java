@@ -160,6 +160,52 @@ public class JdbcAccountRepository implements AccountRepository {
         return true;
     }
 
+    @Override
+    public AccountStatusUpdate updateEnabledStatus(
+            String employeeNo,
+            boolean enabled,
+            Instant updatedAt) {
+        if (employeeNo == null || employeeNo.isBlank()) {
+            return AccountStatusUpdate.notFound();
+        }
+        UserRow current = jdbcClient.sql("""
+                        SELECT id, employee_no, display_name, department_id, enabled
+                        FROM app_user
+                        WHERE employee_no = ?
+                        FOR UPDATE
+                        """)
+                .param(employeeNo.trim())
+                .query((rs, rowNum) -> toUserRow(rs))
+                .optional()
+                .orElse(null);
+        if (current == null) {
+            return AccountStatusUpdate.notFound();
+        }
+        AccountStatus currentStatus = new AccountStatus(
+                current.employeeNo(),
+                current.displayName(),
+                current.departmentId(),
+                current.enabled());
+        if (current.enabled() == enabled) {
+            return AccountStatusUpdate.unchanged(currentStatus);
+        }
+
+        jdbcClient.sql("""
+                        UPDATE app_user
+                        SET enabled = ?,
+                            authz_version = authz_version + 1,
+                            updated_at = ?
+                        WHERE id = ?
+                        """)
+                .params(enabled, utcDateTime(updatedAt), current.id())
+                .update();
+        return AccountStatusUpdate.updated(new AccountStatus(
+                current.employeeNo(),
+                current.displayName(),
+                current.departmentId(),
+                enabled));
+    }
+
     private List<AuthorizationGrant> loadGrants(long userId) {
         List<GrantRow> grants = jdbcClient.sql("""
                         SELECT grant_id, role_code, purpose, approved_by_employee_no,

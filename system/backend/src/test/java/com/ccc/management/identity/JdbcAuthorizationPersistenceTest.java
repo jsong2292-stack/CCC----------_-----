@@ -3,6 +3,7 @@ package com.ccc.management.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -373,6 +374,146 @@ class JdbcAuthorizationPersistenceTest {
                 """)).isZero();
     }
 
+    @Test
+    void administratorDisablesAndRestoresPersistedAccountWithExistingAuthorization()
+            throws Exception {
+        insertGrant(
+                CANDIDATE,
+                "GRANT-DB-STATUS-EDITOR",
+                Role.BUSINESS_EDITOR,
+                DataScopeType.PRODUCT_CATEGORY,
+                "PRODUCT-CATEGORY-A");
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No", CANDIDATE)
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(true));
+
+        mockMvc.perform(patch("/api/v1/admin/accounts/{employeeNo}/status", CANDIDATE)
+                        .with(csrf())
+                        .header("X-Test-Employee-No", ADMIN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(statusChangeRequest(
+                                false,
+                                "Database account disable test",
+                                "STATUS-CHANGE-DB-DISABLE-001")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(false));
+
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM app_user
+                WHERE employee_no = ? AND enabled = FALSE
+                """, CANDIDATE)).isEqualTo(1);
+        assertThat(count("""
+                SELECT authz_version
+                FROM app_user
+                WHERE employee_no = ?
+                """, CANDIDATE)).isEqualTo(2);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM audit_event
+                WHERE actor_employee_no = ?
+                  AND action_code = 'ACCOUNT_MANAGE'
+                  AND target_id = ?
+                  AND result_code = 'SUCCESS'
+                  AND details_json LIKE '%STATUS-CHANGE-DB-DISABLE-001%'
+                """, ADMIN, CANDIDATE)).isEqualTo(1);
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No", CANDIDATE)
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(patch("/api/v1/admin/accounts/{employeeNo}/status", CANDIDATE)
+                        .with(csrf())
+                        .header("X-Test-Employee-No", ADMIN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(statusChangeRequest(
+                                true,
+                                "Database account restore test",
+                                "STATUS-CHANGE-DB-ENABLE-001")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(true));
+
+        assertThat(count("""
+                SELECT authz_version
+                FROM app_user
+                WHERE employee_no = ?
+                """, CANDIDATE)).isEqualTo(3);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM audit_event
+                WHERE actor_employee_no = ?
+                  AND action_code = 'ACCOUNT_MANAGE'
+                  AND target_id = ?
+                  AND result_code = 'SUCCESS'
+                """, ADMIN, CANDIDATE)).isEqualTo(2);
+
+        mockMvc.perform(get("/api/v1/authorization/decisions")
+                        .header("X-Test-Employee-No", CANDIDATE)
+                        .queryParam("action", "CERTIFICATE_UPDATE")
+                        .queryParam("scopeType", "PRODUCT_CATEGORY")
+                        .queryParam("scopeValue", "PRODUCT-CATEGORY-A"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(true));
+    }
+
+    @Test
+    void auditFailureRollsBackPersistedAccountStatusAndAuthorizationVersion()
+            throws Exception {
+        jdbcClient.sql("""
+                        ALTER TABLE audit_event
+                        ADD CONSTRAINT ck_test_account_status_audit_failure
+                        CHECK (details_json NOT LIKE '%STATUS-CHANGE-DB-ROLLBACK-001%')
+                        """)
+                .update();
+        try {
+            try {
+                mockMvc.perform(patch(
+                                        "/api/v1/admin/accounts/{employeeNo}/status",
+                                        CANDIDATE)
+                                .with(csrf())
+                                .header("X-Test-Employee-No", ADMIN)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(statusChangeRequest(
+                                        false,
+                                        "Database account rollback test",
+                                        "STATUS-CHANGE-DB-ROLLBACK-001")));
+            } catch (Exception expectedDatabaseConstraintFailure) {
+                // MockMvc rethrows the unhandled persistence exception from the request.
+            }
+        } finally {
+            jdbcClient.sql("""
+                            ALTER TABLE audit_event
+                            DROP CONSTRAINT ck_test_account_status_audit_failure
+                            """)
+                    .update();
+        }
+
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM app_user
+                WHERE employee_no = ? AND enabled = TRUE
+                """, CANDIDATE)).isEqualTo(1);
+        assertThat(count("""
+                SELECT authz_version
+                FROM app_user
+                WHERE employee_no = ?
+                """, CANDIDATE)).isEqualTo(1);
+        assertThat(count("""
+                SELECT COUNT(*)
+                FROM audit_event
+                WHERE action_code = 'ACCOUNT_MANAGE'
+                  AND result_code = 'SUCCESS'
+                """)).isZero();
+    }
+
     private String createBusinessEditorAppointment(
             String employeeNo,
             String approvalReference) throws Exception {
@@ -497,5 +638,18 @@ class JdbcAuthorizationPersistenceTest {
                   "approvalReference": "%s"
                 }
                 """.formatted(employeeNo, scopeType, scopeValueJson, approvalReference);
+    }
+
+    private static String statusChangeRequest(
+            boolean enabled,
+            String reason,
+            String changeReference) {
+        return """
+                {
+                  "enabled": %s,
+                  "reason": "%s",
+                  "changeReference": "%s"
+                }
+                """.formatted(enabled, reason, changeReference);
     }
 }

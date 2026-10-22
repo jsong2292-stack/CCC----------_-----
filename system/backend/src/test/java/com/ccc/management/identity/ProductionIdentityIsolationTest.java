@@ -3,6 +3,7 @@ package com.ccc.management.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -71,8 +72,27 @@ class ProductionIdentityIsolationTest {
     }
 
     @Test
+    void doesNotRegisterAccountManagementInProduction() {
+        assertThat(applicationContext.getBeanNamesForType(
+                AccountManagementController.class)).isEmpty();
+        assertThat(applicationContext.getBeanNamesForType(
+                AccountManagementService.class)).isEmpty();
+    }
+
+    @Test
     void rejectsBusinessEditorAdministrationInProduction() throws Exception {
         mockMvc.perform(post("/api/v1/admin/business-editor-appointments")
+                        .with(csrf())
+                        .header("X-Test-Employee-No", "TEST-ADMIN-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    }
+
+    @Test
+    void rejectsAccountManagementInProduction() throws Exception {
+        mockMvc.perform(patch("/api/v1/admin/accounts/{employeeNo}/status", "TEST-ACCOUNT-001")
                         .with(csrf())
                         .header("X-Test-Employee-No", "TEST-ADMIN-001")
                         .contentType(MediaType.APPLICATION_JSON)

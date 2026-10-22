@@ -43,6 +43,25 @@ public class IdentityExceptionHandler {
                 "INVALID_AUTHORIZATION_REQUEST", "Authorization request is invalid");
     }
 
+    @ExceptionHandler(AccountNotFoundException.class)
+    void handleAccountNotFound(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_NOT_FOUND,
+                "ACCOUNT_NOT_FOUND", "Account does not exist");
+    }
+
+    @ExceptionHandler(AccountSelfDisableException.class)
+    void handleAccountSelfDisable(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_CONFLICT,
+                "ACCOUNT_SELF_DISABLE_FORBIDDEN",
+                "An administrator cannot disable their own account");
+    }
+
+    @ExceptionHandler(AccountStatusConflictException.class)
+    void handleAccountStatusConflict(HttpServletResponse response) throws IOException {
+        writeError(response, HttpServletResponse.SC_CONFLICT,
+                "ACCOUNT_STATUS_UNCHANGED", "Account already has the requested status");
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     void handleInvalidRequestFields(HttpServletResponse response) throws IOException {
         writeError(response, HttpServletResponse.SC_BAD_REQUEST,

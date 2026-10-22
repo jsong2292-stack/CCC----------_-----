@@ -14,4 +14,9 @@ public interface AccountRepository {
             String grantId,
             Instant revokedAt,
             String revokedBy);
+
+    AccountStatusUpdate updateEnabledStatus(
+            String employeeNo,
+            boolean enabled,
+            Instant updatedAt);
 }

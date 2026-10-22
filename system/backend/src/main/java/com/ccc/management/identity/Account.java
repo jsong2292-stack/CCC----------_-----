@@ -39,4 +39,8 @@ public record Account(
     public Account withGrants(List<AuthorizationGrant> updatedGrants) {
         return new Account(employeeNo, displayName, departmentId, enabled, updatedGrants);
     }
+
+    public Account withEnabled(boolean updatedEnabled) {
+        return new Account(employeeNo, displayName, departmentId, updatedEnabled, grants);
+    }
 }

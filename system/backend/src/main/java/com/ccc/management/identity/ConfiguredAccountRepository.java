@@ -72,4 +72,26 @@ public class ConfiguredAccountRepository implements AccountRepository {
         });
         return revoked.get();
     }
+
+    @Override
+    public synchronized AccountStatusUpdate updateEnabledStatus(
+            String employeeNo,
+            boolean enabled,
+            Instant updatedAt) {
+        if (employeeNo == null || employeeNo.isBlank()) {
+            return AccountStatusUpdate.notFound();
+        }
+        String normalizedEmployeeNo = employeeNo.trim();
+        Account account = accountsByEmployeeNo.get(normalizedEmployeeNo);
+        if (account == null) {
+            return AccountStatusUpdate.notFound();
+        }
+        AccountStatus currentStatus = AccountStatus.from(account);
+        if (account.enabled() == enabled) {
+            return AccountStatusUpdate.unchanged(currentStatus);
+        }
+        Account updated = account.withEnabled(enabled);
+        accountsByEmployeeNo.put(normalizedEmployeeNo, updated);
+        return AccountStatusUpdate.updated(AccountStatus.from(updated));
+    }
 }

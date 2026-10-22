@@ -101,6 +101,29 @@ app:
         department-id: DEPT-TEST-02
         enabled: true
         grants: []
+      - employee-no: TEST-ACCOUNT-STATUS-001
+        display-name: Test Account Status User
+        department-id: DEPT-TEST-02
+        enabled: true
+        grants:
+          - id: GRANT-ACCOUNT-STATUS-001
+            role: BUSINESS_EDITOR
+            purpose: Automated account status test
+            valid-from: 2026-01-01T00:00:00Z
+            valid-to: 2099-12-31T23:59:59Z
+            scopes:
+              - type: PRODUCT_CATEGORY
+                value: PRODUCT-CATEGORY-A
+      - employee-no: TEST-ACCOUNT-STATUS-DISABLED-001
+        display-name: Test Disabled Account Status User
+        department-id: DEPT-TEST-02
+        enabled: false
+        grants: []
+      - employee-no: TEST-ACCOUNT-STATUS-UNCHANGED-001
+        display-name: Test Unchanged Account Status User
+        department-id: DEPT-TEST-02
+        enabled: true
+        grants: []
       - employee-no: TEST-QUALITY-SYSTEM-ADMIN-001
         display-name: Test Quality System Administrator One
         department-id: DEPT-TEST-QUALITY
